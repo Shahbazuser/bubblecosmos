@@ -7,113 +7,76 @@
   <meta name="theme-color" content="#100b2e">
   <title>BubbleCosmos</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #100b2e;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .menu {
+      width: 90%;
+      max-width: 400px;
+    }
+
+    h1 {
+      color: #c084fc;
+      font-size: 38px;
+    }
+
+    .stats {
+      background: #21164a;
+      border-radius: 15px;
+      padding: 18px;
+      margin: 25px 0;
+    }
+
+    button {
+      padding: 16px 35px;
+      border: none;
+      border-radius: 12px;
+      background: #9333ea;
+      color: white;
+      font-size: 19px;
+      font-weight: bold;
+    }
+  </style>
 </head>
 
-<body style="background:#100b2e;color:white;text-align:center;font-family:Arial;padding:30px;">
+<body>
 
-  <h1>🌌 BubbleCosmos</h1>
-  <p>Pop Bubbles. Collect Gems. Explore the Cosmos.</p>
+  <div class="menu">
+    <h1>🌌 BubbleCosmos</h1>
 
-  <div style="margin-top:60px;">
-    <h2 id="welcome">Welcome, Space Explorer!</h2>
-    <p id="description">Sign in to save your game progress.</p>
+    <p>Pop Bubbles. Collect Gems. Explore the Cosmos.</p>
 
-    <button id="googleButton" onclick="googleLogin()"
-      style="padding:15px 25px;border:0;border-radius:12px;background:#4285F4;color:white;font-size:16px;">
-      Sign in with Google
-    </button>
-    <button id="guestButton" onclick="playAsGuest()"
-style="padding:15px 25px;border:0;border-radius:12px;background:#8b5cf6;color:white;font-size:16px;margin-top:12px;">
-Play as Guest
-    </button>
-    <button id="logoutButton" onclick="logout()"
-style="display:none;padding:15px 25px;border:0;border-radius:12px;background:#ef4444;color:white;font-size:16px;margin-top:12px;">
-Logout
-    </button>
-    <p id="loginStatus">Checking login...</p>
+    <div class="stats">
+      <h3>💎 Gems: <span id="gems">0</span></h3>
+      <h3>🚀 Current Round: <span id="round">1</span></h3>
+    </div>
+
+    <button onclick="startGame()">START GAME</button>
+
+    <p id="message">Your progress saves automatically.</p>
   </div>
 
   <script>
-    const button = document.getElementById("googleButton");
-    const welcome = document.getElementById("welcome");
-    const description = document.getElementById("description");
-    const status = document.getElementById("loginStatus");
-function playAsGuest() {
-  localStorage.setItem("bubblecosmos_guest", "true");
+    let gems = Number(localStorage.getItem("bc_gems") || 0);
+    let round = Number(localStorage.getItem("bc_round") || 1);
 
-  welcome.textContent = "Welcome, Space Explorer!";
-  description.textContent = "You're playing as a guest.";
-  status.textContent = "Guest mode activated!";
+    document.getElementById("gems").textContent = gems;
+    document.getElementById("round").textContent = round;
 
-  button.style.display = "none";
-  document.getElementById("guestButton").style.display = "none";
+    function startGame() {
+      document.getElementById("message").textContent =
+        "Welcome to BubbleCosmos! Your game screen is coming next.";
     }
-    async function updateLoginStatus() {
-      const { data, error } = await supabaseClient.auth.getUser();
-
-      if (error) {
-        status.textContent = "Please sign in with Google.";
-        return;
-      }
-
-      if (data.user) {
-        welcome.textContent = "Welcome, " +
-          (data.user.user_metadata.full_name || "Space Explorer") + "!";
-        description.textContent = "Your account is connected.";
-        button.style.display = "none";
-        document.getElementById("guestButton").style.display = "none";
-document.getElementById("logoutButton").style.display = "inline-block";
-        status.textContent = "Google login successful!";
-      } else {
-        welcome.textContent = "Welcome, Space Explorer!";
-        description.textContent = "Sign in to save your game progress.";
-        button.style.display = "inline-block";
-        status.textContent = "Please sign in with Google.";
-      }
-    }
-
-    async function logout() {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    status.textContent = error.message;
-    return;
-  }
-
-  localStorage.removeItem("bubblecosmos_guest");
-
-  button.style.display = "inline-block";
-  document.getElementById("guestButton").style.display = "inline-block";
-  document.getElementById("logoutButton").style.display = "none";
-
-  welcome.textContent = "Welcome, Space Explorer!";
-  description.textContent = "Sign in to save your game progress.";
-  status.textContent = "You have signed out.";
-    }
-    async function googleLogin() {
-      button.disabled = true;
-      status.textContent = "Connecting to Google...";
-
-      const { error } = await supabaseClient.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: "https://shahbazuser.github.io/bubblecosmos/"
-        }
-      });
-
-      if (error) {
-        status.textContent = error.message;
-        button.disabled = false;
-      }
-    }
-
-    supabaseClient.auth.onAuthStateChange(() => {
-      updateLoginStatus();
-    });
-
-    updateLoginStatus();
   </script>
 
 </body>
