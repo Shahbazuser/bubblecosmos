@@ -21,7 +21,25 @@
     <button onclick="googleLogin()" style="padding:15px 25px;border:0;border-radius:12px;background:#4285F4;color:white;font-size:16px;">
       Sign in with Google
     </button>
+async function checkLogin() {
+  const { data, error } = await supabaseClient.auth.getUser();
 
+  const status = document.getElementById("loginStatus");
+
+  if (error) {
+    status.textContent = "Checking login...";
+    return;
+  }
+
+  if (data.user) {
+    status.textContent = "Welcome! Google login successful.";
+  } else {
+    status.textContent = "You are not signed in yet.";
+  }
+}
+
+checkLogin();
+    
     <p id="loginStatus"></p>
   </div>
 
