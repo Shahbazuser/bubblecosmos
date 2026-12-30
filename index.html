@@ -8,37 +8,43 @@
   <title>BubbleCosmos</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body>
-  <h1>BubbleCosmos</h1>
+
+<body style="background:#100b2e;color:white;text-align:center;font-family:Arial;padding:30px;">
+
+  <h1>🌌 BubbleCosmos</h1>
   <p>Pop Bubbles. Collect Gems. Explore the Cosmos.</p>
+
+  <div style="margin-top:60px;">
+    <h2>Welcome, Space Explorer!</h2>
+    <p>Sign in to save your game progress.</p>
+
+    <button onclick="googleLogin()" style="padding:15px 25px;border:0;border-radius:12px;background:#4285F4;color:white;font-size:16px;">
+      Sign in with Google
+    </button>
+
+    <p id="loginStatus"></p>
+  </div>
+
   <script src="config.js"></script>
-<script>
-  console.log("BubbleCosmos Supabase:", typeof supabaseClient);
-</script>
-  <div style="text-align:center; margin:30px;">
-  <button onclick="testSupabase()">
-    Test Supabase Connection
-  </button>
-  <p id="connectionStatus">Not tested yet</p>
-</div>
 
-<script>
-async function testSupabase() {
-  const status = document.getElementById("connectionStatus");
+  <script>
+    async function googleLogin() {
+      const status = document.getElementById("loginStatus");
+      status.textContent = "Connecting to Google...";
 
-  try {
-    const { data, error } =
-      await supabaseClient.auth.getSession();
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: "https://shahbazuser.github.io/bubblecosmos/"
+        }
+      });
 
-    if (error) throw error;
+      if (error) {
+        status.textContent = error.message;
+      }
+    }
+  </script>
 
-    status.textContent = "Supabase connection successful!";
-    status.style.color = "green";
-  } catch (error) {
-    status.textContent = "Connection failed: " + error.message;
-    status.style.color = "red";
-  }
-}
-    </script>
 </body>
+
 </html>
