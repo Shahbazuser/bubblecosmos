@@ -24,7 +24,10 @@
       style="padding:15px 25px;border:0;border-radius:12px;background:#4285F4;color:white;font-size:16px;">
       Sign in with Google
     </button>
-
+    <button id="guestButton" onclick="playAsGuest()"
+style="padding:15px 25px;border:0;border-radius:12px;background:#8b5cf6;color:white;font-size:16px;margin-top:12px;">
+Play as Guest
+    </button>
     <p id="loginStatus">Checking login...</p>
   </div>
 
@@ -33,7 +36,16 @@
     const welcome = document.getElementById("welcome");
     const description = document.getElementById("description");
     const status = document.getElementById("loginStatus");
+function playAsGuest() {
+  localStorage.setItem("bubblecosmos_guest", "true");
 
+  welcome.textContent = "Welcome, Space Explorer!";
+  description.textContent = "You're playing as a guest.";
+  status.textContent = "Guest mode activated!";
+
+  button.style.display = "none";
+  document.getElementById("guestButton").style.display = "none";
+    }
     async function updateLoginStatus() {
       const { data, error } = await supabaseClient.auth.getUser();
 
