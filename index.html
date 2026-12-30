@@ -32,7 +32,15 @@
     async function googleLogin() {
       const status = document.getElementById("loginStatus");
       status.textContent = "Connecting to Google...";
-async function checkLogin() {
+async function supabaseClient.auth.onAuthStateChange((event, session) => {
+  const status = document.getElementById("loginStatus");
+
+  if (session && session.user) {
+    status.textContent = "Welcome! Google login successful.";
+  } else {
+    status.textContent = "Please sign in with Google.";
+  }
+}); {
   const { data, error } = await supabaseClient.auth.getUser();
 
   const status = document.getElementById("loginStatus");
