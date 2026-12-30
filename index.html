@@ -21,6 +21,17 @@
     <button onclick="googleLogin()" style="padding:15px 25px;border:0;border-radius:12px;background:#4285F4;color:white;font-size:16px;">
       Sign in with Google
     </button>
+
+    
+    <p id="loginStatus"></p>
+  </div>
+
+  <script src="config.js"></script>
+
+  <script>
+    async function googleLogin() {
+      const status = document.getElementById("loginStatus");
+      status.textContent = "Connecting to Google...";
 async function checkLogin() {
   const { data, error } = await supabaseClient.auth.getUser();
 
@@ -39,17 +50,6 @@ async function checkLogin() {
 }
 
 checkLogin();
-    
-    <p id="loginStatus"></p>
-  </div>
-
-  <script src="config.js"></script>
-
-  <script>
-    async function googleLogin() {
-      const status = document.getElementById("loginStatus");
-      status.textContent = "Connecting to Google...";
-
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
         options: {
