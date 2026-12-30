@@ -28,6 +28,10 @@
 style="padding:15px 25px;border:0;border-radius:12px;background:#8b5cf6;color:white;font-size:16px;margin-top:12px;">
 Play as Guest
     </button>
+    <button id="logoutButton" onclick="logout()"
+style="display:none;padding:15px 25px;border:0;border-radius:12px;background:#ef4444;color:white;font-size:16px;margin-top:12px;">
+Logout
+    </button>
     <p id="loginStatus">Checking login...</p>
   </div>
 
@@ -59,6 +63,8 @@ function playAsGuest() {
           (data.user.user_metadata.full_name || "Space Explorer") + "!";
         description.textContent = "Your account is connected.";
         button.style.display = "none";
+        document.getElementById("guestButton").style.display = "none";
+document.getElementById("logoutButton").style.display = "inline-block";
         status.textContent = "Google login successful!";
       } else {
         welcome.textContent = "Welcome, Space Explorer!";
@@ -68,6 +74,24 @@ function playAsGuest() {
       }
     }
 
+    async function logout() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    status.textContent = error.message;
+    return;
+  }
+
+  localStorage.removeItem("bubblecosmos_guest");
+
+  button.style.display = "inline-block";
+  document.getElementById("guestButton").style.display = "inline-block";
+  document.getElementById("logoutButton").style.display = "none";
+
+  welcome.textContent = "Welcome, Space Explorer!";
+  description.textContent = "Sign in to save your game progress.";
+  status.textContent = "You have signed out.";
+    }
     async function googleLogin() {
       button.disabled = true;
       status.textContent = "Connecting to Google...";
