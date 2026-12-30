@@ -97,5 +97,43 @@
   document.getElementById("gameScreen").style.display = "block";  
   document.getElementById("gameGems").textContent = gems;  
     }
+  const gameScreen = document.getElementById("gameScreen");
+const aimLine = document.getElementById("aimLine");
+
+let isAiming = false;
+
+function updateAim(event) {
+  const shooter = document.getElementById("shooter");
+  const rect = shooter.getBoundingClientRect();
+
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+
+  const dx = event.clientX - centerX;
+  const dy = centerY - event.clientY;
+
+  let angle = Math.atan2(dx, dy) * (180 / Math.PI);
+
+  angle = Math.max(-75, Math.min(75, angle));
+
+  aimLine.style.transform = `rotate(${angle}deg)`;
+}
+
+gameScreen.addEventListener("pointerdown", function(event) {
+  isAiming = true;
+  updateAim(event);
+});
+
+gameScreen.addEventListener("pointermove", function(event) {
+  if (isAiming) updateAim(event);
+});
+
+gameScreen.addEventListener("pointerup", function() {
+  isAiming = false;
+});
+
+gameScreen.addEventListener("pointercancel", function() {
+  isAiming = false;
+});
   </script>  </body>  
 </html>
