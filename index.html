@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#100b2e">
   <title>BubbleCosmos</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
 </head>
 
 <body style="background:#100b2e;color:white;text-align:center;font-family:Arial;padding:30px;">
@@ -15,49 +17,49 @@
   <p>Pop Bubbles. Collect Gems. Explore the Cosmos.</p>
 
   <div style="margin-top:60px;">
-    <h2>Welcome, Space Explorer!</h2>
-    <p>Sign in to save your game progress.</p>
+    <h2 id="welcome">Welcome, Space Explorer!</h2>
+    <p id="description">Sign in to save your game progress.</p>
 
-    <button onclick="googleLogin()" style="padding:15px 25px;border:0;border-radius:12px;background:#4285F4;color:white;font-size:16px;">
+    <button id="googleButton" onclick="googleLogin()"
+      style="padding:15px 25px;border:0;border-radius:12px;background:#4285F4;color:white;font-size:16px;">
       Sign in with Google
     </button>
 
-    
-    <p id="loginStatus"></p>
+    <p id="loginStatus">Checking login...</p>
   </div>
 
-  <script src="config.js"></script>
-
   <script>
+    const button = document.getElementById("googleButton");
+    const welcome = document.getElementById("welcome");
+    const description = document.getElementById("description");
+    const status = document.getElementById("loginStatus");
+
+    async function updateLoginStatus() {
+      const { data, error } = await supabaseClient.auth.getUser();
+
+      if (error) {
+        status.textContent = "Please sign in with Google.";
+        return;
+      }
+
+      if (data.user) {
+        welcome.textContent = "Welcome, " +
+          (data.user.user_metadata.full_name || "Space Explorer") + "!";
+        description.textContent = "Your account is connected.";
+        button.style.display = "none";
+        status.textContent = "Google login successful!";
+      } else {
+        welcome.textContent = "Welcome, Space Explorer!";
+        description.textContent = "Sign in to save your game progress.";
+        button.style.display = "inline-block";
+        status.textContent = "Please sign in with Google.";
+      }
+    }
+
     async function googleLogin() {
-      const status = document.getElementById("loginStatus");
+      button.disabled = true;
       status.textContent = "Connecting to Google...";
-async function supabaseClient.auth.onAuthStateChange((event, session) => {
-  const status = document.getElementById("loginStatus");
 
-  if (session && session.user) {
-    status.textContent = "Welcome! Google login successful.";
-  } else {
-    status.textContent = "Please sign in with Google.";
-  }
-}); {
-  const { data, error } = await supabaseClient.auth.getUser();
-
-  const status = document.getElementById("loginStatus");
-
-  if (error) {
-    status.textContent = "Checking login...";
-    return;
-  }
-
-  if (data.user) {
-    status.textContent = "Welcome! Google login successful.";
-  } else {
-    status.textContent = "You are not signed in yet.";
-  }
-}
-
-checkLogin();
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -67,10 +69,16 @@ checkLogin();
 
       if (error) {
         status.textContent = error.message;
+        button.disabled = false;
       }
     }
+
+    supabaseClient.auth.onAuthStateChange(() => {
+      updateLoginStatus();
+    });
+
+    updateLoginStatus();
   </script>
 
 </body>
-
 </html>
