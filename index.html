@@ -15,5 +15,30 @@
 <script>
   console.log("BubbleCosmos Supabase:", typeof supabaseClient);
 </script>
+  <div style="text-align:center; margin:30px;">
+  <button onclick="testSupabase()">
+    Test Supabase Connection
+  </button>
+  <p id="connectionStatus">Not tested yet</p>
+</div>
+
+<script>
+async function testSupabase() {
+  const status = document.getElementById("connectionStatus");
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    status.textContent = "Supabase connection successful!";
+    status.style.color = "green";
+  } catch (error) {
+    status.textContent = "Connection failed: " + error.message;
+    status.style.color = "red";
+  }
+}
+    </script>
 </body>
 </html>
