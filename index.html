@@ -136,7 +136,7 @@
     justify-content: center;
   }
 
-  /* MAIN MENU (Clean: only Play + sound/settings/piggy/gems) */
+  /* MAIN MENU */
   #screen-menu {
     justify-content: space-between;
     align-items: center;
@@ -249,6 +249,12 @@
     transform: translateY(0px);
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     filter: drop-shadow(0 0 10px rgba(56, 232, 255, 0.55));
+  }
+  #companion-hud img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
   }
 
   /* SETTINGS */
@@ -363,7 +369,7 @@
   <div id="homepage-art"></div>
   <div id="toast"></div>
 
-  <!-- MAIN MENU (Play button + Piggy Bank + Sound/Settings) -->
+  <!-- MAIN MENU -->
   <section id="screen-menu" class="screen active">
     <div class="menu-topbar">
       <div class="pill">💎 <span id="menu-gems">0</span></div>
@@ -468,8 +474,9 @@
 (() => {
   'use strict';
 
-  // Optional: paste a direct data URL or hosted image URL here for the homepage artwork
-  const HOMEPAGE_IMAGE_URL = '';
+  // GitHub Pages asset paths (upload matching files to ./assets/)
+  const HOMEPAGE_IMAGE_URL = './assets/homepage.jpg';
+  const CHARACTER_IMAGE_BASE = './assets/chars/char-'; // expects char-1.jpg .. char-10.jpg
 
   const BUBBLE_COLORS = [
     { id: 0, hex: '#38e8ff', light: '#a5f3fc', dark: '#0891b2' },
@@ -480,18 +487,18 @@
     { id: 5, hex: '#3b82f6', light: '#bfdbfe', dark: '#1d4ed8' }
   ];
 
-  // Distinct sci-fi bikini anime character per level (1..10)
+  // Distinct sci-fi bikini anime character palette fallback per level (1..10)
   const LEVEL_CHARACTERS = [
-    { name: 'Aqua',    hair: '#38e8ff', bikini: '#38e8ff', trim: '#f8fafc' },
-    { name: 'Sakura',  hair: '#f472b6', bikini: '#f472b6', trim: '#fbbf24' },
-    { name: 'Violet',  hair: '#c084fc', bikini: '#a855f7', trim: '#38e8ff' },
-    { name: 'Solaris', hair: '#fbbf24', bikini: '#f59e0b', trim: '#fef08a' },
-    { name: 'Mint',    hair: '#34d399', bikini: '#10b981', trim: '#e0f2fe' },
-    { name: 'Coral',   hair: '#fb7185', bikini: '#e11d48', trim: '#fde047' },
-    { name: 'Cobalt',  hair: '#60a5fa', bikini: '#2563eb', trim: '#f472b6' },
-    { name: 'Starlight',hair:'#e879f9', bikini: '#9333ea', trim: '#67e8f9' },
-    { name: 'Amber',   hair: '#fdba74', bikini: '#ea580c', trim: '#38e8ff' },
-    { name: 'Nebula',  hair: '#a5f3fc', bikini: '#ec4899', trim: '#a855f7' }
+    { name: 'Aqua',     hair: '#38e8ff', bikini: '#38e8ff', trim: '#f8fafc' },
+    { name: 'Sakura',   hair: '#f472b6', bikini: '#f472b6', trim: '#fbbf24' },
+    { name: 'Violet',   hair: '#c084fc', bikini: '#a855f7', trim: '#38e8ff' },
+    { name: 'Solaris',  hair: '#fbbf24', bikini: '#f59e0b', trim: '#fef08a' },
+    { name: 'Mint',     hair: '#34d399', bikini: '#10b981', trim: '#e0f2fe' },
+    { name: 'Coral',    hair: '#fb7185', bikini: '#e11d48', trim: '#fde047' },
+    { name: 'Cobalt',   hair: '#60a5fa', bikini: '#2563eb', trim: '#f472b6' },
+    { name: 'Starlight',hair: '#e879f9', bikini: '#9333ea', trim: '#67e8f9' },
+    { name: 'Amber',    hair: '#fdba74', bikini: '#ea580c', trim: '#38e8ff' },
+    { name: 'Nebula',   hair: '#a5f3fc', bikini: '#ec4899', trim: '#a855f7' }
   ];
 
   const LEVELS = [
@@ -535,7 +542,7 @@
   /* Relaxing Web Audio Synth Music + SFX */
   let audioCtx = null;
   let musicTimer = null;
-  const CHORD_NOTES = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63]; // Cmaj7 arpeggio
+  const CHORD_NOTES = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63];
   let noteIdx = 0;
 
   function ensureAudio() {
@@ -598,7 +605,7 @@
     fail:   () => playTone(270, 75, 0.4, 'sawtooth', 0.12)
   };
 
-  /* Bikini Anime Character SVG per Level */
+  /* Bikini Anime Character SVG Fallback */
   function bikiniCharSVG(lvlNum) {
     const c = LEVEL_CHARACTERS[(lvlNum - 1) % LEVEL_CHARACTERS.length];
     return `
@@ -609,16 +616,28 @@
         <circle cx="40" cy="29" r="2.2" fill="#1e1b4b"/>
         <circle cx="50" cy="29" r="2.2" fill="#1e1b4b"/>
         <path d="M42 35 Q45 38 48 35" fill="none" stroke="#be123c" stroke-width="1.5" stroke-linecap="round"/>
-        <!-- Torso & Sci-Fi Bikini -->
         <path d="M31 44 Q45 48 59 44 L55 76 L35 76 Z" fill="#ffe4d6"/>
         <circle cx="38" cy="54" r="6.5" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.5"/>
         <circle cx="52" cy="54" r="6.5" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.5"/>
         <path d="M34 72 Q45 78 56 72 L52 84 L38 84 Z" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.4"/>
-        <!-- Legs -->
         <rect x="35" y="83" width="8.5" height="42" rx="4" fill="#ffe4d6"/>
         <rect x="46.5" y="83" width="8.5" height="42" rx="4" fill="#ffe4d6"/>
       </svg>
     `;
+  }
+
+  function renderLevelCharacter(lvlNum) {
+    const comp = document.getElementById('companion-hud');
+    const img = new Image();
+    img.alt = `Level ${lvlNum} character`;
+    img.onload = () => {
+      comp.innerHTML = '';
+      comp.appendChild(img);
+    };
+    img.onerror = () => {
+      comp.innerHTML = bikiniCharSVG(lvlNum);
+    };
+    img.src = `${CHARACTER_IMAGE_BASE}${lvlNum}.jpg`;
   }
 
   let toastTimer = null;
@@ -709,7 +728,6 @@
   function updateCompanionPosition() {
     const comp = document.getElementById('companion-hud');
     const bottomBubbleY = getLowestBubbleBottomY();
-    // Rise up from danger line when bubbles approach, staying small at bottom-left
     if (bottomBubbleY > dangerY - 90) {
       const lift = Math.min(110, (bottomBubbleY - (dangerY - 90)) * 1.1);
       comp.style.transform = `translateY(-${lift}px) scale(0.92)`;
@@ -790,7 +808,7 @@
     currentColor = pickColor();
     nextColor = pickColor();
 
-    document.getElementById('companion-hud').innerHTML = bikiniCharSVG(currentLevel);
+    renderLevelCharacter(currentLevel);
     closeModals();
     showScreen('screen-game');
     resizeCanvas();
@@ -984,7 +1002,6 @@
 
     if (!activeShot) drawBubble(shooterX, shooterY, R, currentColor, false);
 
-    // Next preview (bottom-right)
     ctx.save();
     ctx.fillStyle = 'rgba(15, 10, 40, 0.8)';
     ctx.strokeStyle = 'rgba(56, 232, 255, 0.55)';
@@ -1132,7 +1149,6 @@
   });
   document.getElementById('btn-close-piggy').addEventListener('click', closeModals);
   document.getElementById('btn-watch-ad').addEventListener('click', () => {
-    // Placeholder for ad SDK hook (e.g. AdMob / rewarded ad callback)
     state.piggyAdsWatched += 1;
     sfx.gem();
     if (state.piggyAdsWatched >= 5) {
