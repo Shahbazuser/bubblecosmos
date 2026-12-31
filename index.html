@@ -507,6 +507,7 @@
   'use strict';
 
   const LOGO_SRC = './assets/logo.png';
+  const SHOOTER_SRC = './assets/bgs/shooter.png';
   const BG_COUNT = 13;
   const BG_IMAGE_BASE = './assets/bgs/bg-';
   const CHARACTER_IMAGE_BASE = './assets/chars/char-';
@@ -569,7 +570,7 @@
     return { colors, gemCount: getLevelGemCount(lvlNum), rows };
   }
 
-  const SAVE_KEY = 'bubblecosmos_v5_save';
+  const SAVE_KEY = 'bubblecosmos_v6_save';
   const defaultState = { unlockedLevel: 1, gems: 0, sound: true };
 
   let state = loadState();
@@ -801,6 +802,14 @@
 
   let lastBgIndex = -1;
   let currentBgImg = null;
+  let shooterImg = null;
+
+  function loadShooterSprite() {
+    const img = new Image();
+    img.onload = () => { shooterImg = img; };
+    img.onerror = () => { shooterImg = null; };
+    img.src = SHOOTER_SRC;
+  }
 
   function pickRandomBackground() {
     let idx = Math.floor(Math.random() * BG_COUNT) + 1;
@@ -1144,19 +1153,25 @@
   }
 
   function drawShooter() {
-    ctx.save();
-    ctx.translate(shooterX, shooterY);
-    ctx.beginPath(); ctx.arc(0, 14, 28, Math.PI, 0, false);
-    ctx.fillStyle = '#1e293b'; ctx.fill();
-    ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2.5; ctx.stroke();
-
-    ctx.rotate(aimAngle + Math.PI / 2);
     const recoilOffset = shooterRecoil * 9;
-    ctx.fillStyle = '#e2e8f0';
-    ctx.beginPath(); ctx.roundRect(-12, -42 + recoilOffset, 24, 42, 9); ctx.fill();
-    ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#f472b6';
-    ctx.beginPath(); ctx.roundRect(-5, -48 + recoilOffset, 10, 8, 3); ctx.fill();
+
+    ctx.save();
+    ctx.translate(shooterX, shooterY + recoilOffset * 0.45);
+    ctx.rotate(aimAngle + Math.PI / 2);
+
+    if (shooterImg && shooterImg.complete && shooterImg.naturalWidth > 0) {
+      const spriteSize = 78;
+      ctx.drawImage(shooterImg, -spriteSize / 2, -spriteSize * 0.62, spriteSize, spriteSize);
+    } else {
+      ctx.beginPath(); ctx.arc(0, 14, 28, Math.PI, 0, false);
+      ctx.fillStyle = '#1e293b'; ctx.fill();
+      ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.roundRect(-12, -42 + recoilOffset, 24, 42, 9); ctx.fill();
+      ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath(); ctx.roundRect(-5, -48 + recoilOffset, 10, 8, 3); ctx.fill();
+    }
     ctx.restore();
 
     if (!activeShot) drawBubble(shooterX, shooterY, R, currentColor, false);
@@ -1320,6 +1335,7 @@
   document.getElementById('btn-retry-level').addEventListener('click', () => startLevel(currentLevel));
   document.getElementById('btn-fail-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
 
+  loadShooterSprite();
   initLoadingScreen();
   syncUI();
   syncHomepageVideo(true);
