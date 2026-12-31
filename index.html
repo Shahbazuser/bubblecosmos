@@ -291,25 +291,6 @@
   }
   #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  #companion-hud {
-    position: absolute;
-    left: 6px;
-    bottom: 6px;
-    width: 64px;
-    height: 92px;
-    pointer-events: none;
-    z-index: 4;
-    transform: translateY(0px);
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    filter: drop-shadow(0 0 10px rgba(56, 232, 255, 0.55));
-  }
-  #companion-hud img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    border-radius: 12px;
-  }
-
   /* SETTINGS */
   #screen-settings { background: #09061a; }
   .sub-header {
@@ -450,7 +431,6 @@
     </div>
     <div id="canvas-wrap">
       <canvas id="game-canvas"></canvas>
-      <div id="companion-hud"></div>
     </div>
   </section>
 
@@ -510,8 +490,7 @@
   const SHOOTER_SRC = './assets/bgs/shooter.png';
   const BG_COUNT = 13;
   const BG_IMAGE_BASE = './assets/bgs/bg-';
-  const CHARACTER_IMAGE_BASE = './assets/chars/char-';
-  const TOTAL_LEVELS = 100;
+  const TOTAL_LEVELS = 500;
 
   const BUBBLE_COLORS = [
     { id: 0, hex: '#38e8ff', light: '#a5f3fc', dark: '#0891b2' },
@@ -520,19 +499,6 @@
     { id: 3, hex: '#fbbf24', light: '#fef08a', dark: '#b45309' },
     { id: 4, hex: '#4ade80', light: '#bbf7d0', dark: '#15803d' },
     { id: 5, hex: '#3b82f6', light: '#bfdbfe', dark: '#1d4ed8' }
-  ];
-
-  const LEVEL_CHARACTERS = [
-    { name: 'Aqua',      hair: '#38e8ff', bikini: '#38e8ff', trim: '#f8fafc' },
-    { name: 'Sakura',    hair: '#f472b6', bikini: '#f472b6', trim: '#fbbf24' },
-    { name: 'Violet',    hair: '#c084fc', bikini: '#a855f7', trim: '#38e8ff' },
-    { name: 'Solaris',   hair: '#fbbf24', bikini: '#f59e0b', trim: '#fef08a' },
-    { name: 'Mint',      hair: '#34d399', bikini: '#10b981', trim: '#e0f2fe' },
-    { name: 'Coral',     hair: '#fb7185', bikini: '#e11d48', trim: '#fde047' },
-    { name: 'Cobalt',    hair: '#60a5fa', bikini: '#2563eb', trim: '#f472b6' },
-    { name: 'Starlight', hair: '#e879f9', bikini: '#9333ea', trim: '#67e8f9' },
-    { name: 'Amber',     hair: '#fdba74', bikini: '#ea580c', trim: '#38e8ff' },
-    { name: 'Nebula',    hair: '#a5f3fc', bikini: '#ec4899', trim: '#a855f7' }
   ];
 
   const BASE_LEVELS = [
@@ -570,7 +536,7 @@
     return { colors, gemCount: getLevelGemCount(lvlNum), rows };
   }
 
-  const SAVE_KEY = 'bubblecosmos_v6_save';
+  const SAVE_KEY = 'bubblecosmos_v7_save';
   const defaultState = { unlockedLevel: 1, gems: 0, sound: true };
 
   let state = loadState();
@@ -716,35 +682,6 @@
     fail:   () => playTone(270, 75, 0.4, 'sawtooth', 0.12)
   };
 
-  function bikiniCharSVG(lvlNum) {
-    const c = LEVEL_CHARACTERS[(lvlNum - 1) % LEVEL_CHARACTERS.length];
-    return `
-      <svg viewBox="0 0 90 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="45" cy="24" rx="18" ry="20" fill="${c.hair}"/>
-        <circle cx="45" cy="28" r="14" fill="#ffe4d6"/>
-        <path d="M31 24 Q45 12 59 24 Q52 20 45 25 Q38 20 31 24Z" fill="${c.hair}"/>
-        <circle cx="40" cy="29" r="2.2" fill="#1e1b4b"/>
-        <circle cx="50" cy="29" r="2.2" fill="#1e1b4b"/>
-        <path d="M42 35 Q45 38 48 35" fill="none" stroke="#be123c" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M31 44 Q45 48 59 44 L55 76 L35 76 Z" fill="#ffe4d6"/>
-        <circle cx="38" cy="54" r="6.5" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.5"/>
-        <circle cx="52" cy="54" r="6.5" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.5"/>
-        <path d="M34 72 Q45 78 56 72 L52 84 L38 84 Z" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.4"/>
-        <rect x="35" y="83" width="8.5" height="42" rx="4" fill="#ffe4d6"/>
-        <rect x="46.5" y="83" width="8.5" height="42" rx="4" fill="#ffe4d6"/>
-      </svg>
-    `;
-  }
-
-  function renderLevelCharacter(lvlNum) {
-    const comp = document.getElementById('companion-hud');
-    comp.innerHTML = bikiniCharSVG(lvlNum);
-    const img = new Image();
-    img.alt = `Level ${lvlNum} character`;
-    img.onload = () => { comp.innerHTML = ''; comp.appendChild(img); };
-    img.src = `${CHARACTER_IMAGE_BASE}${lvlNum}.jpg`;
-  }
-
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -842,31 +779,6 @@
     shooterX = W / 2;
     shooterY = H - 56;
     dangerY = shooterY - 62;
-    updateCompanionPosition();
-  }
-
-  function updateCompanionPosition() {
-    const comp = document.getElementById('companion-hud');
-    const bottomBubbleY = getLowestBubbleBottomY();
-    if (bottomBubbleY > dangerY - 90) {
-      const lift = Math.min(110, (bottomBubbleY - (dangerY - 90)) * 1.1);
-      comp.style.transform = `translateY(-${lift}px) scale(0.92)`;
-    } else {
-      comp.style.transform = 'translateY(0px) scale(0.88)';
-    }
-  }
-
-  function getLowestBubbleBottomY() {
-    let maxY = 0;
-    for (let r = 0; r < grid.length; r++) {
-      for (let c = 0; c < grid[r].length; c++) {
-        if (grid[r][c]) {
-          const y = cellToXY(r, c).y + R;
-          if (y > maxY) maxY = y;
-        }
-      }
-    }
-    return maxY;
   }
 
   function rowCols(r) { return (r % 2 === 0) ? COLS : COLS - 1; }
@@ -934,7 +846,6 @@
       nextColor = pickColor();
 
       pickRandomBackground();
-      renderLevelCharacter(currentLevel);
       resizeCanvas();
       updateHUD();
       bindInputOnce();
@@ -952,7 +863,7 @@
 
   function skipLevel() {
     if (currentLevel >= TOTAL_LEVELS) {
-      showToast('Already at Level 100');
+      showToast(`Already at Level ${TOTAL_LEVELS}`);
       return;
     }
     const nextLvl = currentLevel + 1;
@@ -977,7 +888,6 @@
     const tEl = document.getElementById('hud-timer');
     tEl.textContent = `${secs}s`;
     tEl.classList.toggle('warn', secs <= 5);
-    updateCompanionPosition();
   }
 
   function spawnParticles(x, y, hex, n = 8) {
@@ -1153,24 +1063,25 @@
   }
 
   function drawShooter() {
-    const recoilOffset = shooterRecoil * 9;
+    const recoilOffset = shooterRecoil * 12;
 
     ctx.save();
     ctx.translate(shooterX, shooterY + recoilOffset * 0.45);
     ctx.rotate(aimAngle + Math.PI / 2);
 
     if (shooterImg && shooterImg.complete && shooterImg.naturalWidth > 0) {
-      const spriteSize = 78;
-      ctx.drawImage(shooterImg, -spriteSize / 2, -spriteSize * 0.62, spriteSize, spriteSize);
+      const spriteW = 84;
+      const spriteH = 128;
+      ctx.drawImage(shooterImg, -spriteW / 2, -spriteH * 0.78, spriteW, spriteH);
     } else {
       ctx.beginPath(); ctx.arc(0, 14, 28, Math.PI, 0, false);
       ctx.fillStyle = '#1e293b'; ctx.fill();
       ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2.5; ctx.stroke();
       ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath(); ctx.roundRect(-12, -42 + recoilOffset, 24, 42, 9); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-12, -74 + recoilOffset, 24, 74, 9); ctx.fill();
       ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = '#f472b6';
-      ctx.beginPath(); ctx.roundRect(-5, -48 + recoilOffset, 10, 8, 3); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-5, -82 + recoilOffset, 10, 10, 3); ctx.fill();
     }
     ctx.restore();
 
