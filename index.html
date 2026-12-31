@@ -104,6 +104,59 @@ let shotLayer = document.getElementById("shotLayer");
 
 let shooting = false;
 
+  const gameScreen = document.getElementById("gameScreen");
+const aimLine = document.getElementById("aimLine");
+
+let isAiming = false;
+let startX = 0;
+let startY = 0;
+
+function updateAim(event) {
+  const shooter = document.getElementById("shooter");
+  const rect = shooter.getBoundingClientRect();
+
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+
+  const dx = event.clientX - centerX;
+  const dy = centerY - event.clientY;
+
+  let angle = Math.atan2(dx, dy) * (180 / Math.PI);
+  angle = Math.max(-75, Math.min(75, angle));
+
+  aimLine.style.transform = `rotate(${angle}deg)`;
+}
+
+gameScreen.addEventListener("pointerdown", function(event) {
+  if (event.target.closest("#companion")) return;
+
+  isAiming = true;
+  startX = event.clientX;
+  startY = event.clientY;
+  updateAim(event);
+});
+
+gameScreen.addEventListener("pointermove", function(event) {
+  if (isAiming) updateAim(event);
+});
+
+gameScreen.addEventListener("pointerup", function(event) {
+  if (!isAiming) return;
+
+  const dx = event.clientX - startX;
+  const dy = event.clientY - startY;
+
+  if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+    shootBubble();
+  }
+
+  isAiming = false;
+});
+
+gameScreen.addEventListener("pointercancel", function() {
+  isAiming = false;
+});
+  
 function shootBubble() {
   if (shooting) return;
 
