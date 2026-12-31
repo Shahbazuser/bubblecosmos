@@ -103,6 +103,8 @@
 let shotLayer = document.getElementById("shotLayer");
 
 let shooting = false;
+  let currentAngle = 0;
+const shooter = document.getElementById("shooter");
 
   const gameScreen = document.getElementById("gameScreen");
 const aimLine = document.getElementById("aimLine");
@@ -125,6 +127,7 @@ function updateAim(event) {
   angle = Math.max(-75, Math.min(75, angle));
 
   aimLine.style.transform = `rotate(${angle}deg)`;
+  currentAngle = angle;
 }
 
 gameScreen.addEventListener("pointerdown", function(event) {
@@ -172,18 +175,35 @@ function shootBubble() {
   bubble.style.transform = "translateX(-50%)";
   shotLayer.appendChild(bubble);
 
+  const shooterRect = shooter.getBoundingClientRect();
+  const layerRect = shotLayer.getBoundingClientRect();
+
+  let x = shooterRect.left + shooterRect.width / 2 - layerRect.left;
+  let y = layerRect.height - 10;
+
   const angle = Math.atan2(
-    Math.sin(0),
-    Math.cos(0)
+    Math.sin(currentAngle * Math.PI / 180),
+    Math.cos(currentAngle * Math.PI / 180)
   );
 
-  let distance = 0;
+  const speed = 7;
+  const vx = Math.sin(angle) * speed;
+  const vy = -Math.cos(angle) * speed;
 
   const movement = setInterval(() => {
-    distance += 8;
-    bubble.style.bottom = distance + "px";
+    x += vx;
+    y += vy;
 
-    if (distance > shotLayer.clientHeight) {
+    bubble.style.left = x + "px";
+    bubble.style.top = y + "px";
+    bubble.style.bottom = "auto";
+    bubble.style.transform = "translateX(-50%)";
+
+    if (
+      y < 0 ||
+      x < 0 ||
+      x > shotLayer.clientWidth
+    ) {
       clearInterval(movement);
       bubble.remove();
       shooting = false;
