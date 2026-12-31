@@ -104,12 +104,6 @@
     padding: 12px 18px;
   }
 
-  .btn-danger {
-    background: linear-gradient(135deg, #f43f5e, #be123c);
-    font-size: 14px;
-    padding: 10px 14px;
-  }
-
   .btn-icon {
     width: 44px;
     height: 44px;
@@ -177,23 +171,6 @@
     font-weight: 800;
     font-size: 14px;
   }
-
-  .piggy-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 7px 12px;
-    border-radius: 999px;
-    background: rgba(30, 16, 64, 0.9);
-    border: 1px solid var(--neon-pink);
-    color: #fff;
-    font-weight: 800;
-    font-size: 13px;
-    cursor: pointer;
-    box-shadow: 0 0 14px rgba(244, 114, 182, 0.4);
-  }
-  .piggy-btn:active { transform: scale(0.94); }
 
   .menu-footer {
     width: 100%;
@@ -335,29 +312,6 @@
   .modal-stat { font-size: 14px; color: var(--text-dim); }
   .modal-stat strong { color: var(--neon-gold); }
 
-  .ad-dots {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    margin: 4px 0;
-  }
-  .ad-dot {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 2px solid var(--neon-pink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 800;
-  }
-  .ad-dot.done {
-    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
-    border-color: transparent;
-    color: #09061a;
-  }
-
   #toast {
     position: absolute;
     top: 66px;
@@ -400,7 +354,6 @@
     <div class="menu-topbar">
       <div class="pill">💎 <span id="menu-gems">0</span></div>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button class="piggy-btn" id="btn-piggy" aria-label="Piggy Bank">🐷 <span id="piggy-count">0/5</span></button>
         <button class="btn-icon" id="btn-menu-sound" aria-label="Toggle Audio">🔊</button>
         <button class="btn-icon" id="btn-menu-settings" aria-label="Settings">⚙️</button>
       </div>
@@ -439,30 +392,11 @@
     <div class="glass-card setting-row">
       <div>
         <div style="font-weight:700">Music & Sound</div>
-        <div style="font-size:12px;color:var(--text-dim)">Relaxing synth loop & SFX</div>
+        <div style="font-size:12px;color:var(--text-dim)">Royalty-free synth loop & SFX</div>
       </div>
       <div class="toggle on" id="toggle-sound"></div>
     </div>
-    <div class="glass-card setting-row">
-      <div>
-        <div style="font-weight:700">Reset Progress</div>
-        <div style="font-size:12px;color:var(--text-dim)">Reset level, gems & piggy bank</div>
-      </div>
-      <button class="btn btn-danger" id="btn-reset">Reset</button>
-    </div>
   </section>
-
-  <!-- PIGGY BANK / 5-AD REWARD MODAL -->
-  <div class="modal-overlay" id="modal-piggy">
-    <div class="glass-card modal-box">
-      <h2 style="color:var(--neon-pink)">🐷 Cosmic Piggy Bank</h2>
-      <div class="modal-stat">Watch 5 ads to crack the bank and claim gems.</div>
-      <div class="modal-stat">Next cycle reward: <strong id="piggy-reward-preview">10 💎</strong></div>
-      <div class="ad-dots" id="piggy-dots"></div>
-      <button class="btn btn-primary" id="btn-watch-ad">📺 Watch Ad Slot</button>
-      <button class="btn btn-secondary" id="btn-close-piggy">Close</button>
-    </div>
-  </div>
 
   <!-- PAUSE -->
   <div class="modal-overlay" id="modal-pause">
@@ -501,6 +435,7 @@
   'use strict';
 
   const CHARACTER_IMAGE_BASE = './assets/chars/char-';
+  const TOTAL_LEVELS = 100;
 
   const BUBBLE_COLORS = [
     { id: 0, hex: '#38e8ff', light: '#a5f3fc', dark: '#0891b2' },
@@ -524,31 +459,47 @@
     { name: 'Nebula',    hair: '#a5f3fc', bikini: '#ec4899', trim: '#a855f7' }
   ];
 
-  const LEVELS = [
-    { colors: 3, gemCount: 5, rows: ['00112200','0112200','11220011','2200112'] },
-    { colors: 3, gemCount: 5, rows: ['01201201','1201201','20120120','0011220','..0120..'] },
-    { colors: 4, gemCount: 4, rows: ['00112233','1122330','22330011','3300112','01230123'] },
-    { colors: 4, gemCount: 4, rows: ['00.11.22','0.33.11','22.00.33','3.11.22','00223311'] },
-    { colors: 4, gemCount: 3, rows: ['01230123','1230123','23012301','3012301','01230123','1230123'] },
-    { colors: 5, gemCount: 3, rows: ['00114422','0114422','33.00.44','33.11.2','44223300','.112233.'] },
-    { colors: 5, gemCount: 2, rows: ['00112233','4400112','3344..00','1122.33','22334400','0011223'] },
-    { colors: 5, gemCount: 2, rows: ['04142434','1323034','20314203','4120341','32410324','0123401'] },
-    { colors: 6, gemCount: 1, rows: ['01234501','2345012','45012345','1234501','54321054','.234501.','..3450..'] },
-    { colors: 6, gemCount: 1, rows: ['05142305','5142305','14230514','4230514','23051423','3051423','01234501'] }
+  const BASE_LEVELS = [
+    { colors: 3, rows: ['00112200','0112200','11220011','2200112'] },
+    { colors: 3, rows: ['01201201','1201201','20120120','0011220','..0120..'] },
+    { colors: 4, rows: ['00112233','1122330','22330011','3300112','01230123'] },
+    { colors: 4, rows: ['00.11.22','0.33.11','22.00.33','3.11.22','00223311'] },
+    { colors: 4, rows: ['01230123','1230123','23012301','3012301','01230123','1230123'] },
+    { colors: 5, rows: ['00114422','0114422','33.00.44','33.11.2','44223300','.112233.'] },
+    { colors: 5, rows: ['00112233','4400112','3344..00','1122.33','22334400','0011223'] },
+    { colors: 5, rows: ['04142434','1323034','20314203','4120341','32410324','0123401'] },
+    { colors: 6, rows: ['01234501','2345012','45012345','1234501','54321054','.234501.','..3450..'] },
+    { colors: 6, rows: ['05142305','5142305','14230514','4230514','23051423','3051423','01234501'] }
   ];
 
-  const PIGGY_SCHEDULE = [10, 10, 8, 8];
-  function getPiggyReward(cycleIndex) {
-    return cycleIndex < PIGGY_SCHEDULE.length ? PIGGY_SCHEDULE[cycleIndex] : 5;
+  // Gems decrease smoothly from 5 (early levels) down to 1 (late levels)
+  function getLevelGemCount(lvlNum) {
+    if (lvlNum <= 10) return 5;
+    if (lvlNum <= 25) return 4;
+    if (lvlNum <= 50) return 3;
+    if (lvlNum <= 75) return 2;
+    return 1;
   }
 
-  const SAVE_KEY = 'bubblecosmos_v2_save';
+  function getLevelData(lvlNum) {
+    const base = BASE_LEVELS[(lvlNum - 1) % BASE_LEVELS.length];
+    const shift = Math.floor((lvlNum - 1) / BASE_LEVELS.length);
+    const colors = lvlNum <= 15 ? Math.min(4, base.colors) : lvlNum <= 40 ? Math.min(5, base.colors + 1) : 6;
+    const rows = base.rows.map(row =>
+      row.split('').map(ch => {
+        if (ch === '.') return '.';
+        const v = (parseInt(ch, 10) + shift) % colors;
+        return String(v);
+      }).join('')
+    );
+    return { colors, gemCount: getLevelGemCount(lvlNum), rows };
+  }
+
+  const SAVE_KEY = 'bubblecosmos_v3_save';
   const defaultState = {
     unlockedLevel: 1,
     gems: 0,
-    sound: true,
-    piggyAdsWatched: 0,
-    piggyCyclesCompleted: 0
+    sound: true
   };
 
   let state = loadState();
@@ -561,10 +512,15 @@
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
   }
 
-  /* Relaxing Web Audio Synth Music + SFX */
+  /* No-Copyright Procedural Synth Music + SFX */
   let audioCtx = null;
   let musicTimer = null;
-  const CHORD_NOTES = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63];
+  const AMBIENT_NOTES = [
+    220.00, 261.63, 329.63, 392.00,
+    246.94, 293.66, 392.00, 493.88,
+    196.00, 246.94, 293.66, 392.00,
+    220.00, 329.63, 440.00, 329.63
+  ];
   let noteIdx = 0;
 
   function ensureAudio() {
@@ -578,21 +534,39 @@
     musicTimer = setInterval(() => {
       if (!state.sound || !audioCtx) return;
       try {
-        const freq = CHORD_NOTES[noteIdx % CHORD_NOTES.length];
+        const now = audioCtx.currentTime;
+        const freq = AMBIENT_NOTES[noteIdx % AMBIENT_NOTES.length];
         noteIdx++;
+
         const osc = audioCtx.createOscillator();
+        const pad = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.032, audioCtx.currentTime + 0.35);
-        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.65);
-        osc.connect(gain);
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        pad.type = 'sine';
+        pad.frequency.setValueAtTime(freq * 0.5, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1100, now);
+
+        gain.gain.setValueAtTime(0.0008, now);
+        gain.gain.linearRampToValueAtTime(0.028, now + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.0006, now + 1.05);
+
+        osc.connect(filter);
+        pad.connect(filter);
+        filter.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 1.7);
+
+        osc.start(now);
+        pad.start(now);
+        osc.stop(now + 1.1);
+        pad.stop(now + 1.1);
       } catch {}
-    }, 1150);
+    }, 520);
   }
 
   function stopMusicLoop() {
@@ -659,558 +633,4 @@
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-  }
-
-  const homepageVideo = document.getElementById('homepage-video');
-  function syncHomepageVideo(isMenu) {
-    if (!homepageVideo) return;
-    if (isMenu) {
-      homepageVideo.play().catch(() => {});
-    } else {
-      homepageVideo.pause();
-    }
-  }
-
-  function syncUI() {
-    document.getElementById('menu-gems').textContent = state.gems;
-    document.getElementById('piggy-count').textContent = `${state.piggyAdsWatched}/5`;
-    document.getElementById('btn-menu-sound').textContent = state.sound ? '🔊' : '🔇';
-    document.getElementById('toggle-sound').classList.toggle('on', state.sound);
-    renderPiggyModal();
-  }
-
-  function renderPiggyModal() {
-    const reward = getPiggyReward(state.piggyCyclesCompleted);
-    document.getElementById('piggy-reward-preview').textContent = `${reward} 💎`;
-    const dots = document.getElementById('piggy-dots');
-    dots.innerHTML = '';
-    for (let i = 0; i < 5; i++) {
-      const d = document.createElement('div');
-      d.className = `ad-dot ${i < state.piggyAdsWatched ? 'done' : ''}`;
-      d.textContent = i < state.piggyAdsWatched ? '✓' : (i + 1);
-      dots.appendChild(d);
-    }
-    document.getElementById('btn-watch-ad').textContent =
-      state.piggyAdsWatched >= 4 ? `📺 Watch 5th Ad & Claim ${reward} 💎` : `📺 Watch Ad (${state.piggyAdsWatched + 1}/5)`;
-  }
-
-  function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    syncHomepageVideo(id === 'screen-menu');
-    if (id !== 'screen-game') stopGameLoop();
-    syncUI();
-  }
-
-  function closeModals() {
-    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
-  }
-
-  /* =========================================================
-     GAMEPLAY ENGINE
-     ========================================================= */
-  const canvas = document.getElementById('game-canvas');
-  const ctx = canvas.getContext('2d');
-  const wrap = document.getElementById('canvas-wrap');
-
-  const COLS = 8;
-  const ROW_H_FACTOR = 0.866;
-  const DESCENT_INTERVAL = 20;
-  const BUBBLE_SPEED = 14;
-
-  let W = 360, H = 560, R = 21, gridOffsetX = 0, topY = 14, dangerY = 420;
-  let shooterX = 180, shooterY = 500;
-  let currentLevel = 1, grid = [], pendingGems = 0, activeShot = null;
-  let currentColor = 0, nextColor = 1, aimAngle = -Math.PI / 2;
-  let isAiming = false, isPaused = false, isGameOver = false;
-  let descentRows = 0, descentTimer = DESCENT_INTERVAL, lastFrameTime = 0, rafId = null;
-  let particles = [], floatingTexts = [], pointerBound = false;
-
-  function resizeCanvas() {
-    const rect = wrap.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.max(280, rect.width);
-    H = Math.max(380, rect.height);
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    R = Math.floor(Math.min(W / (COLS * 2 + 1), 24));
-    gridOffsetX = (W - (COLS * R * 2 + R)) / 2 + R;
-    topY = R + 8;
-    shooterX = W / 2;
-    shooterY = H - 56;
-    dangerY = shooterY - 62;
-    updateCompanionPosition();
-  }
-
-  function updateCompanionPosition() {
-    const comp = document.getElementById('companion-hud');
-    const bottomBubbleY = getLowestBubbleBottomY();
-    if (bottomBubbleY > dangerY - 90) {
-      const lift = Math.min(110, (bottomBubbleY - (dangerY - 90)) * 1.1);
-      comp.style.transform = `translateY(-${lift}px) scale(0.92)`;
-    } else {
-      comp.style.transform = 'translateY(0px) scale(0.88)';
-    }
-  }
-
-  function getLowestBubbleBottomY() {
-    let maxY = 0;
-    for (let r = 0; r < grid.length; r++) {
-      for (let c = 0; c < grid[r].length; c++) {
-        if (grid[r][c]) {
-          const y = cellToXY(r, c).y + R;
-          if (y > maxY) maxY = y;
-        }
-      }
-    }
-    return maxY;
-  }
-
-  function rowCols(r) { return (r % 2 === 0) ? COLS : COLS - 1; }
-  function cellToXY(r, c) {
-    return {
-      x: gridOffsetX + c * R * 2 + ((r % 2 === 1) ? R : 0),
-      y: topY + (r + descentRows) * (R * 2 * ROW_H_FACTOR)
-    };
-  }
-  function getNeighbors(r, c) {
-    const even = (r % 2 === 0);
-    const dirs = even ? [[0,-1],[0,1],[-1,-1],[-1,0],[1,-1],[1,0]] : [[0,-1],[0,1],[-1,0],[-1,1],[1,0],[1,1]];
-    const res = [];
-    for (const [dr, dc] of dirs) {
-      const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < grid.length && nc >= 0 && nc < rowCols(nr)) res.push([nr, nc]);
-    }
-    return res;
-  }
-  function activeColors() {
-    const s = new Set();
-    grid.forEach(row => row.forEach(cell => { if (cell) s.add(cell.color); }));
-    return Array.from(s);
-  }
-  function pickColor() {
-    const a = activeColors();
-    return a.length ? a[Math.floor(Math.random() * a.length)] : 0;
-  }
-  function countBubbles() {
-    return grid.reduce((acc, row) => acc + row.filter(Boolean).length, 0);
-  }
-
-  function startLevel(lvlNum) {
-    currentLevel = lvlNum;
-    const data = LEVELS[lvlNum - 1];
-    grid = []; particles = []; floatingTexts = []; activeShot = null;
-    pendingGems = 0; descentRows = 0; descentTimer = DESCENT_INTERVAL;
-    isPaused = false; isGameOver = false; isAiming = false; aimAngle = -Math.PI / 2;
-
-    const coords = [];
-    for (let r = 0; r < data.rows.length; r++) {
-      const maxC = rowCols(r);
-      const row = new Array(maxC).fill(null);
-      for (let c = 0; c < maxC; c++) {
-        const ch = data.rows[r][c];
-        if (ch && ch !== '.') {
-          row[c] = { color: parseInt(ch, 10) % data.colors, gem: false };
-          coords.push([r, c]);
-        }
-      }
-      grid.push(row);
-    }
-    coords.sort(() => Math.random() - 0.5);
-    for (let i = 0; i < Math.min(data.gemCount, coords.length); i++) {
-      const [gr, gc] = coords[i];
-      grid[gr][gc].gem = true;
-    }
-
-    currentColor = pickColor();
-    nextColor = pickColor();
-
-    renderLevelCharacter(currentLevel);
-    closeModals();
-    showScreen('screen-game');
-    resizeCanvas();
-    updateHUD();
-    bindInputOnce();
-    startMusicLoop();
-    lastFrameTime = performance.now();
-    stopGameLoop();
-    rafId = requestAnimationFrame(gameLoop);
-  }
-
-  function stopGameLoop() {
-    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
-  }
-
-  function updateHUD() {
-    document.getElementById('hud-level').textContent = currentLevel;
-    document.getElementById('hud-gems').textContent = state.gems + (pendingGems > 0 ? `+${pendingGems}` : '');
-    document.getElementById('hud-left').textContent = countBubbles();
-    const secs = Math.ceil(Math.max(0, descentTimer));
-    const tEl = document.getElementById('hud-timer');
-    tEl.textContent = `${secs}s`;
-    tEl.classList.toggle('warn', secs <= 5);
-    updateCompanionPosition();
-  }
-
-  function spawnParticles(x, y, hex, n = 8) {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const sp = 1.5 + Math.random() * 4;
-      particles.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, life: 1, color: hex, size: 3 + Math.random()*3.5 });
-    }
-  }
-  function spawnText(x, y, text, color = '#fbbf24') {
-    floatingTexts.push({ x, y, text, color, life: 1 });
-  }
-
-  function findMatches(sr, sc, color) {
-    const visited = new Set([`${sr},${sc}`]);
-    const queue = [[sr, sc]], matches = [[sr, sc]];
-    while (queue.length) {
-      const [r, c] = queue.shift();
-      for (const [nr, nc] of getNeighbors(r, c)) {
-        const k = `${nr},${nc}`;
-        if (!visited.has(k) && grid[nr][nc] && grid[nr][nc].color === color) {
-          visited.add(k); queue.push([nr, nc]); matches.push([nr, nc]);
-        }
-      }
-    }
-    return matches;
-  }
-
-  function dropFloating() {
-    const conn = new Set(), queue = [];
-    if (grid.length) {
-      for (let c = 0; c < grid[0].length; c++) {
-        if (grid[0][c]) { conn.add(`0,${c}`); queue.push([0, c]); }
-      }
-    }
-    while (queue.length) {
-      const [r, c] = queue.shift();
-      for (const [nr, nc] of getNeighbors(r, c)) {
-        const k = `${nr},${nc}`;
-        if (!conn.has(k) && grid[nr][nc]) { conn.add(k); queue.push([nr, nc]); }
-      }
-    }
-    for (let r = 0; r < grid.length; r++) {
-      for (let c = 0; c < grid[r].length; c++) {
-        const cell = grid[r][c];
-        if (cell && !conn.has(`${r},${c}`)) {
-          const pos = cellToXY(r, c);
-          if (cell.gem) { pendingGems++; sfx.gem(); spawnText(pos.x, pos.y, '+1 💎'); }
-          spawnParticles(pos.x, pos.y, BUBBLE_COLORS[cell.color].hex, 6);
-          grid[r][c] = null;
-        }
-      }
-    }
-  }
-
-  function snapShot(shot) {
-    let bestR = 0, bestC = 0, bestD = Infinity;
-    for (let r = 0; r <= grid.length + 1; r++) {
-      for (let c = 0; c < rowCols(r); c++) {
-        if (r < grid.length && grid[r][c]) continue;
-        const pos = cellToXY(r, c);
-        const d = Math.hypot(shot.x - pos.x, shot.y - pos.y);
-        if (d < bestD) { bestD = d; bestR = r; bestC = c; }
-      }
-    }
-    while (grid.length <= bestR) grid.push(new Array(rowCols(grid.length)).fill(null));
-    grid[bestR][bestC] = { color: shot.color, gem: false };
-
-    const matches = findMatches(bestR, bestC, shot.color);
-    if (matches.length >= 3) {
-      sfx.pop();
-      for (const [mr, mc] of matches) {
-        const cell = grid[mr][mc];
-        const pos = cellToXY(mr, mc);
-        if (cell.gem) { pendingGems++; sfx.gem(); spawnText(pos.x, pos.y, '+1 💎'); }
-        spawnParticles(pos.x, pos.y, BUBBLE_COLORS[cell.color].hex, 9);
-        grid[mr][mc] = null;
-      }
-      dropFloating();
-    } else {
-      sfx.snap();
-    }
-
-    const rem = activeColors();
-    if (!rem.length) { handleWin(); return; }
-    currentColor = rem.includes(nextColor) ? nextColor : pickColor();
-    nextColor = pickColor();
-    checkDanger();
-    updateHUD();
-  }
-
-  function checkDanger() {
-    for (let r = 0; r < grid.length; r++) {
-      for (let c = 0; c < grid[r].length; c++) {
-        if (grid[r][c] && cellToXY(r, c).y + R >= dangerY) {
-          handleFail();
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-
-  function handleWin() {
-    isGameOver = true; stopGameLoop(); sfx.win();
-    state.gems += pendingGems;
-    if (currentLevel >= state.unlockedLevel && currentLevel < LEVELS.length) state.unlockedLevel = currentLevel + 1;
-    saveState();
-    document.getElementById('win-gems-earned').textContent = `+${pendingGems} 💎`;
-    document.getElementById('win-gems-total').textContent = `${state.gems} 💎`;
-    document.getElementById('btn-next-level').style.display = currentLevel < LEVELS.length ? 'inline-flex' : 'none';
-    document.getElementById('modal-win').classList.add('active');
-    syncUI();
-  }
-
-  function handleFail() {
-    isGameOver = true; stopGameLoop(); sfx.fail();
-    const lost = pendingGems; pendingGems = 0;
-    document.getElementById('fail-gems-lost').textContent = `${lost} 💎`;
-    document.getElementById('modal-fail').classList.add('active');
-    syncUI();
-  }
-
-  function drawBubble(x, y, radius, colorIdx, isGem = false) {
-    const c = BUBBLE_COLORS[colorIdx] || BUBBLE_COLORS[0];
-    ctx.save();
-    const g = ctx.createRadialGradient(x - radius*0.32, y - radius*0.32, radius*0.1, x, y, radius);
-    g.addColorStop(0, c.light); g.addColorStop(0.55, c.hex); g.addColorStop(1, c.dark);
-    ctx.beginPath(); ctx.arc(x, y, radius - 1, 0, Math.PI * 2);
-    ctx.fillStyle = g; ctx.fill();
-    ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(x - radius*0.3, y - radius*0.32, radius*0.28, radius*0.16, -0.55, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
-    if (isGem) {
-      ctx.font = `${Math.floor(radius * 0.95)}px serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('💎', x, y + 1);
-    }
-    ctx.restore();
-  }
-
-  function drawDangerLine() {
-    ctx.save();
-    ctx.strokeStyle = '#ff3b6b';
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([8, 6]);
-    ctx.shadowColor = '#ff3b6b';
-    ctx.shadowBlur = 10;
-    ctx.beginPath();
-    ctx.moveTo(0, dangerY);
-    ctx.lineTo(W, dangerY);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawShooter() {
-    ctx.save();
-    ctx.translate(shooterX, shooterY);
-    ctx.beginPath(); ctx.arc(0, 14, 28, Math.PI, 0, false);
-    ctx.fillStyle = '#1e293b'; ctx.fill();
-    ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.rotate(aimAngle + Math.PI / 2);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.beginPath(); ctx.roundRect(-12, -42, 24, 42, 9); ctx.fill();
-    ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.restore();
-
-    if (!activeShot) drawBubble(shooterX, shooterY, R, currentColor, false);
-
-    ctx.save();
-    ctx.fillStyle = 'rgba(15, 10, 40, 0.8)';
-    ctx.strokeStyle = 'rgba(56, 232, 255, 0.55)';
-    ctx.beginPath(); ctx.roundRect(W - 66, H - 62, 54, 52, 14); ctx.fill(); ctx.stroke();
-    drawBubble(W - 39, H - 36, Math.max(12, R * 0.68), nextColor, false);
-    ctx.restore();
-  }
-
-  function gameLoop(now) {
-    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
-    lastFrameTime = now;
-
-    if (!isPaused && !isGameOver) {
-      descentTimer -= dt;
-      if (descentTimer <= 0) {
-        descentTimer = DESCENT_INTERVAL;
-        descentRows += 1;
-        sfx.bounce();
-        checkDanger();
-      }
-      if (activeShot) {
-        const steps = 3, svx = activeShot.vx / steps, svy = activeShot.vy / steps;
-        for (let s = 0; s < steps; s++) {
-          activeShot.x += svx; activeShot.y += svy;
-          if (activeShot.x - R <= 0) { activeShot.x = R; activeShot.vx *= -1; sfx.bounce(); }
-          else if (activeShot.x + R >= W) { activeShot.x = W - R; activeShot.vx *= -1; sfx.bounce(); }
-          if (activeShot.y - R <= topY + descentRows * (R * 2 * ROW_H_FACTOR)) {
-            snapShot(activeShot); activeShot = null; break;
-          }
-          let hit = false;
-          for (let r = 0; r < grid.length && !hit; r++) {
-            for (let c = 0; c < grid[r].length; c++) {
-              if (grid[r][c] && Math.hypot(activeShot.x - cellToXY(r,c).x, activeShot.y - cellToXY(r,c).y) <= R * 1.92) {
-                hit = true; break;
-              }
-            }
-          }
-          if (hit) { snapShot(activeShot); activeShot = null; break; }
-        }
-      }
-      updateHUD();
-    }
-
-    ctx.clearRect(0, 0, W, H);
-    drawDangerLine();
-
-    for (let r = 0; r < grid.length; r++) {
-      for (let c = 0; c < grid[r].length; c++) {
-        if (grid[r][c]) {
-          const pos = cellToXY(r, c);
-          drawBubble(pos.x, pos.y, R, grid[r][c].color, grid[r][c].gem);
-        }
-      }
-    }
-
-    if (isAiming && !activeShot && !isPaused && !isGameOver) {
-      let x = shooterX, y = shooterY, vx = Math.cos(aimAngle), vy = Math.sin(aimAngle);
-      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      for (let i = 1; i <= 18; i++) {
-        x += vx * 18; y += vy * 18;
-        if (x - R < 0) { x = R; vx *= -1; }
-        if (x + R > W) { x = W - R; vx *= -1; }
-        if (y < topY) break;
-        ctx.globalAlpha = Math.max(0.2, 1 - i * 0.045);
-        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    if (activeShot) drawBubble(activeShot.x, activeShot.y, R, activeShot.color, false);
-    drawShooter();
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx; p.y += p.vy; p.life -= dt * 2.2;
-      if (p.life <= 0) { particles.splice(i, 1); continue; }
-      ctx.save(); ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    }
-    for (let i = floatingTexts.length - 1; i >= 0; i--) {
-      const ft = floatingTexts[i];
-      ft.y -= dt * 36; ft.life -= dt * 1.1;
-      if (ft.life <= 0) { floatingTexts.splice(i, 1); continue; }
-      ctx.save(); ctx.globalAlpha = ft.life; ctx.font = 'bold 16px sans-serif';
-      ctx.textAlign = 'center'; ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
-    }
-
-    rafId = requestAnimationFrame(gameLoop);
-  }
-
-  function updateAim(e) {
-    const rect = canvas.getBoundingClientRect();
-    const dx = (e.clientX - rect.left) - shooterX;
-    const dy = (e.clientY - rect.top) - shooterY;
-    let a = Math.atan2(dy, dx);
-    if (a > -0.18) a = (dx < 0) ? -Math.PI + 0.18 : -0.18;
-    if (a < -Math.PI + 0.18) a = -Math.PI + 0.18;
-    aimAngle = a;
-  }
-
-  function bindInputOnce() {
-    if (pointerBound) return;
-    pointerBound = true;
-    canvas.addEventListener('pointerdown', (e) => {
-      if (isPaused || isGameOver || activeShot) return;
-      e.preventDefault(); canvas.setPointerCapture(e.pointerId);
-      isAiming = true; updateAim(e);
-    }, { passive: false });
-    canvas.addEventListener('pointermove', (e) => {
-      if (!isAiming || isPaused || isGameOver) return;
-      e.preventDefault(); updateAim(e);
-    }, { passive: false });
-    const release = (e) => {
-      if (!isAiming) return;
-      isAiming = false;
-      if (isPaused || isGameOver || activeShot) return;
-      updateAim(e);
-      activeShot = { x: shooterX, y: shooterY, vx: Math.cos(aimAngle)*BUBBLE_SPEED, vy: Math.sin(aimAngle)*BUBBLE_SPEED, color: currentColor };
-      sfx.shoot();
-    };
-    canvas.addEventListener('pointerup', release);
-    canvas.addEventListener('pointercancel', () => { isAiming = false; });
-    window.addEventListener('resize', () => {
-      if (document.getElementById('screen-game').classList.contains('active')) resizeCanvas();
-    });
-  }
-
-  /* Wiring */
-  document.getElementById('btn-play').addEventListener('click', () => { startLevel(state.unlockedLevel); });
-  document.getElementById('btn-menu-settings').addEventListener('click', () => showScreen('screen-settings'));
-  document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.back)));
-
-  function toggleSound() {
-    state.sound = !state.sound;
-    if (state.sound) startMusicLoop(); else stopMusicLoop();
-    saveState(); syncUI();
-  }
-  document.getElementById('btn-menu-sound').addEventListener('click', toggleSound);
-  document.getElementById('toggle-sound').addEventListener('click', toggleSound);
-
-  document.getElementById('btn-piggy').addEventListener('click', () => {
-    renderPiggyModal();
-    document.getElementById('modal-piggy').classList.add('active');
-  });
-  document.getElementById('btn-close-piggy').addEventListener('click', closeModals);
-  document.getElementById('btn-watch-ad').addEventListener('click', () => {
-    state.piggyAdsWatched += 1;
-    sfx.gem();
-    if (state.piggyAdsWatched >= 5) {
-      const reward = getPiggyReward(state.piggyCyclesCompleted);
-      state.gems += reward;
-      state.piggyAdsWatched = 0;
-      state.piggyCyclesCompleted += 1;
-      showToast(`Piggy Bank cracked! +${reward} 💎`);
-    } else {
-      showToast(`Ad slot ${state.piggyAdsWatched}/5 complete`);
-    }
-    saveState();
-    syncUI();
-  });
-
-  document.getElementById('btn-reset').addEventListener('click', () => {
-    if (confirm('Reset all BubbleCosmos progress?')) {
-      localStorage.removeItem(SAVE_KEY);
-      state = { ...defaultState };
-      syncUI();
-      showToast('Progress reset.');
-    }
-  });
-
-  document.getElementById('btn-pause').addEventListener('click', () => {
-    if (isGameOver) return; isPaused = true; document.getElementById('modal-pause').classList.add('active');
-  });
-  document.getElementById('btn-resume').addEventListener('click', () => {
-    isPaused = false; lastFrameTime = performance.now(); closeModals();
-  });
-  document.getElementById('btn-restart-pause').addEventListener('click', () => startLevel(currentLevel));
-  document.getElementById('btn-pause-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
-  document.getElementById('btn-next-level').addEventListener('click', () => startLevel(Math.min(LEVELS.length, currentLevel + 1)));
-  document.getElementById('btn-win-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
-  document.getElementById('btn-retry-level').addEventListener('click', () => startLevel(currentLevel));
-  document.getElementById('btn-fail-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
-
-  syncUI();
-  syncHomepageVideo(true);
-})();
-</script>
-</body>
-</html>
+    el.textCont
