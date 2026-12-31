@@ -169,6 +169,7 @@
     align-items: center;
     justify-content: center;
   }
+  .btn-icon:active { transform: scale(0.93); }
 
   /* MAIN MENU + VIDEO BACKGROUND */
   #screen-menu {
@@ -253,20 +254,20 @@
     gap: 6px;
   }
 
-  .hud-group { display: flex; align-items: center; gap: 6px; }
+  .hud-group { display: flex; align-items: center; gap: 5px; }
 
   .hud-badge {
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 54px;
-    padding: 4px 8px;
+    min-width: 48px;
+    padding: 4px 6px;
     border-radius: 12px;
     background: rgba(20, 14, 52, 0.88);
     border: 1px solid rgba(56, 232, 255, 0.4);
   }
   .hud-label { font-size: 9px; text-transform: uppercase; color: var(--text-dim); }
-  .hud-val { font-size: 14px; font-weight: 800; color: #fff; }
+  .hud-val { font-size: 13px; font-weight: 800; color: #fff; }
   .hud-val.gold { color: var(--neon-gold); }
   .hud-val.cyan { color: var(--neon-cyan); }
   .hud-val.warn { color: var(--danger-red); }
@@ -442,7 +443,10 @@
         <div class="hud-badge"><span class="hud-label">Left</span><span class="hud-val" id="hud-left">0</span></div>
         <div class="hud-badge"><span class="hud-label">Drop</span><span class="hud-val" id="hud-timer">20s</span></div>
       </div>
-      <button class="btn-icon" id="btn-pause" aria-label="Pause">⏸️</button>
+      <div class="hud-group">
+        <button class="btn-icon" id="btn-skip" aria-label="Skip Level" title="Skip Level (Test)">⏭️</button>
+        <button class="btn-icon" id="btn-pause" aria-label="Pause">⏸️</button>
+      </div>
     </div>
     <div id="canvas-wrap">
       <canvas id="game-canvas"></canvas>
@@ -937,6 +941,21 @@
     rafId = requestAnimationFrame(gameLoop);
   }
 
+  function skipLevel() {
+    if (currentLevel >= TOTAL_LEVELS) {
+      showToast('Already at Level 100');
+      return;
+    }
+    const nextLvl = currentLevel + 1;
+    if (nextLvl > state.unlockedLevel) {
+      state.unlockedLevel = nextLvl;
+      saveState();
+    }
+    pendingGems = 0;
+    showToast(`Skipped to Level ${nextLvl}`);
+    startLevel(nextLvl);
+  }
+
   function stopGameLoop() {
     if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
   }
@@ -1287,6 +1306,7 @@
   document.getElementById('btn-menu-sound').addEventListener('click', toggleSound);
   document.getElementById('toggle-sound').addEventListener('click', toggleSound);
 
+  document.getElementById('btn-skip').addEventListener('click', skipLevel);
   document.getElementById('btn-pause').addEventListener('click', () => {
     if (isGameOver) return; isPaused = true; document.getElementById('modal-pause').classList.add('active');
   });
