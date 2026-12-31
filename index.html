@@ -99,43 +99,43 @@
   document.getElementById("gameScreen").style.display = "block";  
   document.getElementById("gameGems").textContent = gems;  
     }
-  const gameScreen = document.getElementById("gameScreen");
-const aimLine = document.getElementById("aimLine");
+ let currentBubble = document.getElementById("currentBubble");
+let shotLayer = document.getElementById("shotLayer");
 
-let isAiming = false;
+let shooting = false;
 
-function updateAim(event) {
-  const shooter = document.getElementById("shooter");
-  const rect = shooter.getBoundingClientRect();
+function shootBubble() {
+  if (shooting) return;
 
-  const centerX = rect.left + rect.width / 2;
-  const centerY = rect.top + rect.height / 2;
+  shooting = true;
 
-  const dx = event.clientX - centerX;
-  const dy = centerY - event.clientY;
+  const bubble = document.createElement("div");
+  bubble.textContent = currentBubble.textContent;
+  bubble.style.position = "absolute";
+  bubble.style.fontSize = "34px";
+  bubble.style.lineHeight = "1";
+  bubble.style.left = "50%";
+  bubble.style.bottom = "0px";
+  bubble.style.transform = "translateX(-50%)";
+  shotLayer.appendChild(bubble);
 
-  let angle = Math.atan2(dx, dy) * (180 / Math.PI);
+  const angle = Math.atan2(
+    Math.sin(0),
+    Math.cos(0)
+  );
 
-  angle = Math.max(-75, Math.min(75, angle));
+  let distance = 0;
 
-  aimLine.style.transform = `rotate(${angle}deg)`;
+  const movement = setInterval(() => {
+    distance += 8;
+    bubble.style.bottom = distance + "px";
+
+    if (distance > shotLayer.clientHeight) {
+      clearInterval(movement);
+      bubble.remove();
+      shooting = false;
+    }
+  }, 16);
 }
-
-gameScreen.addEventListener("pointerdown", function(event) {
-  isAiming = true;
-  updateAim(event);
-});
-
-gameScreen.addEventListener("pointermove", function(event) {
-  if (isAiming) updateAim(event);
-});
-
-gameScreen.addEventListener("pointerup", function() {
-  isAiming = false;
-});
-
-gameScreen.addEventListener("pointercancel", function() {
-  isAiming = false;
-});
   </script>  </body>  
 </html>
