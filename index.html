@@ -187,7 +187,7 @@ function shootBubble() {
   );
 
   const speed = 7;
-  const vx = Math.sin(angle) * speed;
+  let vx = Math.sin(angle) * speed;
   const vy = -Math.cos(angle) * speed;
 
   const movement = setInterval(() => {
@@ -199,11 +199,15 @@ function shootBubble() {
     bubble.style.bottom = "auto";
     bubble.style.transform = "translateX(-50%)";
 
-    if (
-      y < 0 ||
-      x < 0 ||
-      x > shotLayer.clientWidth
-    ) {
+    if (x <= 17 || x >= shotLayer.clientWidth - 17) {
+  vx = -vx;
+}
+
+if (y < 0) {
+  clearInterval(movement);
+  bubble.remove();
+  shooting = false;
+}
       clearInterval(movement);
       bubble.remove();
       shooting = false;
