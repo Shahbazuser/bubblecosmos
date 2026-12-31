@@ -50,6 +50,58 @@
     box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
   }
 
+  /* LOADING SCREEN */
+  #loading-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.28), rgba(9, 6, 26, 0.98) 70%);
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+  #loading-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #loading-logo-wrap {
+    width: min(260px, 72vw);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 0 22px rgba(56, 232, 255, 0.55));
+  }
+  #loading-logo-wrap img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+  .loader-bar {
+    width: 180px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  .loader-bar > span {
+    display: block;
+    width: 48%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+    animation: loaderSlide 1.05s ease-in-out infinite;
+  }
+  @keyframes loaderSlide {
+    0% { transform: translateX(-80%); }
+    50% { transform: translateX(170%); }
+    100% { transform: translateX(-80%); }
+  }
+
   .screen {
     position: absolute;
     inset: 0;
@@ -226,6 +278,16 @@
     overflow: hidden;
     touch-action: none;
   }
+  #canvas-wrap.shake {
+    animation: dropShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  @keyframes dropShake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    20% { transform: translate3d(-5px, 4px, 0); }
+    40% { transform: translate3d(5px, -3px, 0); }
+    60% { transform: translate3d(-4px, -2px, 0); }
+    80% { transform: translate3d(3px, 2px, 0); }
+  }
   #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
   #companion-hud {
@@ -334,6 +396,12 @@
 </head>
 <body>
 <div id="app">
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen" aria-label="Loading BubbleCosmos">
+    <div id="loading-logo-wrap"></div>
+    <div class="loader-bar"><span></span></div>
+  </div>
+
   <div id="toast"></div>
 
   <!-- MAIN MENU -->
@@ -434,6 +502,9 @@
 (() => {
   'use strict';
 
+  const LOGO_SRC = './assets/logo.png';
+  const BG_COUNT = 13;
+  const BG_IMAGE_BASE = './assets/bgs/bg-';
   const CHARACTER_IMAGE_BASE = './assets/chars/char-';
   const TOTAL_LEVELS = 100;
 
@@ -494,12 +565,8 @@
     return { colors, gemCount: getLevelGemCount(lvlNum), rows };
   }
 
-  const SAVE_KEY = 'bubblecosmos_v4_save';
-  const defaultState = {
-    unlockedLevel: 1,
-    gems: 0,
-    sound: true
-  };
+  const SAVE_KEY = 'bubblecosmos_v5_save';
+  const defaultState = { unlockedLevel: 1, gems: 0, sound: true };
 
   let state = loadState();
   function loadState() {
@@ -515,6 +582,39 @@
   }
   function saveState() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  /* Loading Logo Setup */
+  function initLoadingScreen() {
+    const wrapLogo = document.getElementById('loading-logo-wrap');
+    wrapLogo.innerHTML = `
+      <svg viewBox="0 0 320 110" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38e8ff"/>
+            <stop offset="55%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#f472b6"/>
+          </linearGradient>
+        </defs>
+        <text x="160" y="64" text-anchor="middle" font-size="40" font-weight="900" fill="url(#bcGrad)" letter-spacing="1.5">BubbleCosmos</text>
+        <text x="160" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#cbd5e1" letter-spacing="3">COSMIC ARCADE</text>
+      </svg>
+    `;
+    const img = new Image();
+    img.alt = 'BubbleCosmos logo';
+    img.onload = () => { wrapLogo.innerHTML = ''; wrapLogo.appendChild(img); };
+    img.src = LOGO_SRC;
+
+    const finish = () => {
+      const loader = document.getElementById('loading-screen');
+      if (loader) loader.classList.add('hidden');
+    };
+    if (document.readyState === 'complete') {
+      setTimeout(finish, 450);
+    } else {
+      window.addEventListener('load', () => setTimeout(finish, 450), { once: true });
+      setTimeout(finish, 1800);
+    }
   }
 
   /* No-Copyright Procedural Synth Music + SFX */
@@ -535,9 +635,7 @@
       if (!audioCtx) audioCtx = new Ctx();
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
-    } catch {
-      return null;
-    }
+    } catch { return null; }
   }
 
   function startMusicLoop() {
@@ -558,10 +656,8 @@
 
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
-
         pad.type = 'sine';
         pad.frequency.setValueAtTime(freq * 0.5, now);
-
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(1100, now);
 
@@ -656,11 +752,8 @@
   const homepageVideo = document.getElementById('homepage-video');
   function syncHomepageVideo(isMenu) {
     if (!homepageVideo) return;
-    if (isMenu) {
-      homepageVideo.play().catch(() => {});
-    } else {
-      homepageVideo.pause();
-    }
+    if (isMenu) homepageVideo.play().catch(() => {});
+    else homepageVideo.pause();
   }
 
   function syncUI() {
@@ -695,12 +788,31 @@
   const BUBBLE_SPEED = 14;
 
   let W = 360, H = 560, R = 21, gridOffsetX = 0, topY = 14, dangerY = 420;
-  let shooterX = 180, shooterY = 500;
+  let shooterX = 180, shooterY = 500, shooterRecoil = 0;
   let currentLevel = 1, grid = [], pendingGems = 0, activeShot = null;
   let currentColor = 0, nextColor = 1, aimAngle = -Math.PI / 2;
   let isAiming = false, isPaused = false, isGameOver = false;
   let descentRows = 0, descentTimer = DESCENT_INTERVAL, lastFrameTime = 0, rafId = null;
   let particles = [], floatingTexts = [], pointerBound = false;
+
+  let lastBgIndex = -1;
+  let currentBgImg = null;
+
+  function pickRandomBackground() {
+    let idx = Math.floor(Math.random() * BG_COUNT) + 1;
+    if (BG_COUNT > 1 && idx === lastBgIndex) idx = (idx % BG_COUNT) + 1;
+    lastBgIndex = idx;
+    const img = new Image();
+    img.onload = () => { currentBgImg = img; };
+    img.onerror = () => { currentBgImg = null; };
+    img.src = `${BG_IMAGE_BASE}${idx}.jpg`;
+  }
+
+  function triggerDropShake() {
+    wrap.classList.remove('shake');
+    void wrap.offsetWidth;
+    wrap.classList.add('shake');
+  }
 
   function resizeCanvas() {
     const rect = wrap.getBoundingClientRect();
@@ -783,7 +895,7 @@
       currentLevel = Math.max(1, Math.min(TOTAL_LEVELS, Number(lvlNum) || 1));
       const data = getLevelData(currentLevel);
       grid = []; particles = []; floatingTexts = []; activeShot = null;
-      pendingGems = 0; descentRows = 0; descentTimer = DESCENT_INTERVAL;
+      pendingGems = 0; descentRows = 0; descentTimer = DESCENT_INTERVAL; shooterRecoil = 0;
       isPaused = false; isGameOver = false; isAiming = false; aimAngle = -Math.PI / 2;
 
       const coords = [];
@@ -808,6 +920,7 @@
       currentColor = pickColor();
       nextColor = pickColor();
 
+      pickRandomBackground();
       renderLevelCharacter(currentLevel);
       resizeCanvas();
       updateHUD();
@@ -816,7 +929,7 @@
         ensureAudio();
         startMusicLoop();
       }
-    } catch (err) {
+    } catch {
       showToast('Recovered level start');
     }
 
@@ -960,6 +1073,25 @@
     syncUI();
   }
 
+  function drawBackground() {
+    if (currentBgImg && currentBgImg.complete && currentBgImg.naturalWidth > 0) {
+      const imgRatio = currentBgImg.naturalWidth / currentBgImg.naturalHeight;
+      const boxRatio = W / H;
+      let dw = W, dh = H, dx = 0, dy = 0;
+      if (imgRatio > boxRatio) { dw = H * imgRatio; dx = (W - dw) / 2; }
+      else { dh = W / imgRatio; dy = (H - dh) / 2; }
+      ctx.drawImage(currentBgImg, dx, dy, dw, dh);
+      ctx.fillStyle = 'rgba(9, 6, 26, 0.34)';
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#120a33');
+      g.addColorStop(1, '#09061a');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
   function drawBubble(x, y, radius, colorIdx, isGem = false) {
     const c = BUBBLE_COLORS[colorIdx] || BUBBLE_COLORS[0];
     ctx.save();
@@ -998,10 +1130,14 @@
     ctx.beginPath(); ctx.arc(0, 14, 28, Math.PI, 0, false);
     ctx.fillStyle = '#1e293b'; ctx.fill();
     ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2.5; ctx.stroke();
+
     ctx.rotate(aimAngle + Math.PI / 2);
+    const recoilOffset = shooterRecoil * 9;
     ctx.fillStyle = '#e2e8f0';
-    ctx.beginPath(); ctx.roundRect(-12, -42, 24, 42, 9); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-12, -42 + recoilOffset, 24, 42, 9); ctx.fill();
     ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#f472b6';
+    ctx.beginPath(); ctx.roundRect(-5, -48 + recoilOffset, 10, 8, 3); ctx.fill();
     ctx.restore();
 
     if (!activeShot) drawBubble(shooterX, shooterY, R, currentColor, false);
@@ -1017,12 +1153,14 @@
   function gameLoop(now) {
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
+    shooterRecoil = Math.max(0, shooterRecoil - dt * 5);
 
     if (!isPaused && !isGameOver) {
       descentTimer -= dt;
       if (descentTimer <= 0) {
         descentTimer = DESCENT_INTERVAL;
         descentRows += 1;
+        triggerDropShake();
         sfx.bounce();
         checkDanger();
       }
@@ -1050,6 +1188,7 @@
     }
 
     ctx.clearRect(0, 0, W, H);
+    drawBackground();
     drawDangerLine();
 
     for (let r = 0; r < grid.length; r++) {
@@ -1125,6 +1264,7 @@
       if (isPaused || isGameOver || activeShot) return;
       updateAim(e);
       activeShot = { x: shooterX, y: shooterY, vx: Math.cos(aimAngle)*BUBBLE_SPEED, vy: Math.sin(aimAngle)*BUBBLE_SPEED, color: currentColor };
+      shooterRecoil = 1;
       sfx.shoot();
     };
     canvas.addEventListener('pointerup', release);
@@ -1160,6 +1300,7 @@
   document.getElementById('btn-retry-level').addEventListener('click', () => startLevel(currentLevel));
   document.getElementById('btn-fail-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
 
+  initLoadingScreen();
   syncUI();
   syncHomepageVideo(true);
 })();
