@@ -488,6 +488,7 @@
 
   const LOGO_SRC = './assets/logo.png';
   const SHOOTER_SRC = './assets/bgs/shooter.png';
+  const SHOOTER_BASE_SRC = './assets/bgs/shooterbase.png';
   const BG_COUNT = 13;
   const BG_IMAGE_BASE = './assets/bgs/bg-';
   const TOTAL_LEVELS = 500;
@@ -536,7 +537,7 @@
     return { colors, gemCount: getLevelGemCount(lvlNum), rows };
   }
 
-  const SAVE_KEY = 'bubblecosmos_v7_save';
+  const SAVE_KEY = 'bubblecosmos_v8_save';
   const defaultState = { unlockedLevel: 1, gems: 0, sound: true };
 
   let state = loadState();
@@ -740,12 +741,18 @@
   let lastBgIndex = -1;
   let currentBgImg = null;
   let shooterImg = null;
+  let shooterBaseImg = null;
 
-  function loadShooterSprite() {
-    const img = new Image();
-    img.onload = () => { shooterImg = img; };
-    img.onerror = () => { shooterImg = null; };
-    img.src = SHOOTER_SRC;
+  function loadShooterSprites() {
+    const sImg = new Image();
+    sImg.onload = () => { shooterImg = sImg; };
+    sImg.onerror = () => { shooterImg = null; };
+    sImg.src = SHOOTER_SRC;
+
+    const bImg = new Image();
+    bImg.onload = () => { shooterBaseImg = bImg; };
+    bImg.onerror = () => { shooterBaseImg = null; };
+    bImg.src = SHOOTER_BASE_SRC;
   }
 
   function pickRandomBackground() {
@@ -777,8 +784,8 @@
     gridOffsetX = (W - (COLS * R * 2 + R)) / 2 + R;
     topY = R + 8;
     shooterX = W / 2;
-    shooterY = H - 56;
-    dangerY = shooterY - 62;
+    shooterY = H - 62;
+    dangerY = shooterY - 70;
   }
 
   function rowCols(r) { return (r % 2 === 0) ? COLS : COLS - 1; }
@@ -1064,7 +1071,10 @@
 
   function drawShooter() {
     const recoilOffset = shooterRecoil * 12;
+    const baseW = 136;
+    const baseH = 74;
 
+    // 1. Rotating shooter barrel/head attached directly over the base
     ctx.save();
     ctx.translate(shooterX, shooterY + recoilOffset * 0.45);
     ctx.rotate(aimAngle + Math.PI / 2);
@@ -1072,11 +1082,9 @@
     if (shooterImg && shooterImg.complete && shooterImg.naturalWidth > 0) {
       const spriteW = 84;
       const spriteH = 128;
-      ctx.drawImage(shooterImg, -spriteW / 2, -spriteH * 0.78, spriteW, spriteH);
+      // Anchor lower edge slightly inside shooterbase so it looks physically attached
+      ctx.drawImage(shooterImg, -spriteW / 2, -spriteH * 0.84, spriteW, spriteH);
     } else {
-      ctx.beginPath(); ctx.arc(0, 14, 28, Math.PI, 0, false);
-      ctx.fillStyle = '#1e293b'; ctx.fill();
-      ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2.5; ctx.stroke();
       ctx.fillStyle = '#e2e8f0';
       ctx.beginPath(); ctx.roundRect(-12, -74 + recoilOffset, 24, 74, 9); ctx.fill();
       ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2; ctx.stroke();
@@ -1085,8 +1093,21 @@
     }
     ctx.restore();
 
+    // 2. Shooter base pinned flush to the very bottom
+    ctx.save();
+    if (shooterBaseImg && shooterBaseImg.complete && shooterBaseImg.naturalWidth > 0) {
+      ctx.drawImage(shooterBaseImg, shooterX - baseW / 2, H - baseH, baseW, baseH);
+    } else {
+      ctx.beginPath(); ctx.arc(shooterX, H + 8, 44, Math.PI, 0, false);
+      ctx.fillStyle = '#1e293b'; ctx.fill();
+      ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Active loaded bubble sitting right at the mount
     if (!activeShot) drawBubble(shooterX, shooterY, R, currentColor, false);
 
+    // 4. Next bubble preview badge
     ctx.save();
     ctx.fillStyle = 'rgba(15, 10, 40, 0.8)';
     ctx.strokeStyle = 'rgba(56, 232, 255, 0.55)';
@@ -1246,7 +1267,7 @@
   document.getElementById('btn-retry-level').addEventListener('click', () => startLevel(currentLevel));
   document.getElementById('btn-fail-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
 
-  loadShooterSprite();
+  loadShooterSprites();
   initLoadingScreen();
   syncUI();
   syncHomepageVideo(true);
