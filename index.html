@@ -425,7 +425,6 @@
         <div class="hud-badge"><span class="hud-label">Drop</span><span class="hud-val" id="hud-timer">20s</span></div>
       </div>
       <div class="hud-group">
-        <button class="btn-icon" id="btn-skip" aria-label="Skip Level" title="Skip Level (Test)">⏭️</button>
         <button class="btn-icon" id="btn-pause" aria-label="Pause">⏸️</button>
       </div>
     </div>
@@ -537,7 +536,7 @@
     return { colors, gemCount: getLevelGemCount(lvlNum), rows };
   }
 
-  const SAVE_KEY = 'bubblecosmos_v8_save';
+  const SAVE_KEY = 'bubblecosmos_v9_save';
   const defaultState = { unlockedLevel: 1, gems: 0, sound: true };
 
   let state = loadState();
@@ -784,8 +783,8 @@
     gridOffsetX = (W - (COLS * R * 2 + R)) / 2 + R;
     topY = R + 8;
     shooterX = W / 2;
-    shooterY = H - 62;
-    dangerY = shooterY - 70;
+    shooterY = H - 64;
+    dangerY = shooterY - 76;
   }
 
   function rowCols(r) { return (r % 2 === 0) ? COLS : COLS - 1; }
@@ -866,21 +865,6 @@
 
     lastFrameTime = performance.now();
     rafId = requestAnimationFrame(gameLoop);
-  }
-
-  function skipLevel() {
-    if (currentLevel >= TOTAL_LEVELS) {
-      showToast(`Already at Level ${TOTAL_LEVELS}`);
-      return;
-    }
-    const nextLvl = currentLevel + 1;
-    if (nextLvl > state.unlockedLevel) {
-      state.unlockedLevel = nextLvl;
-      saveState();
-    }
-    pendingGems = 0;
-    showToast(`Skipped to Level ${nextLvl}`);
-    startLevel(nextLvl);
   }
 
   function stopGameLoop() {
@@ -1069,21 +1053,21 @@
     ctx.restore();
   }
 
-  function drawShooter() {
+  function drawShooter(now = 0) {
     const recoilOffset = shooterRecoil * 12;
-    const baseW = 136;
-    const baseH = 74;
+    const baseW = 148;
+    const baseH = 98;
+    const pulse = 0.85 + 0.15 * Math.sin(now * 0.005);
 
-    // 1. Rotating shooter barrel/head attached directly over the base
+    // 1. Rotating shooter barrel anchored deeper inside the base mount
     ctx.save();
-    ctx.translate(shooterX, shooterY + recoilOffset * 0.45);
+    ctx.translate(shooterX, shooterY + recoilOffset * 0.35);
     ctx.rotate(aimAngle + Math.PI / 2);
 
     if (shooterImg && shooterImg.complete && shooterImg.naturalWidth > 0) {
-      const spriteW = 84;
-      const spriteH = 128;
-      // Anchor lower edge slightly inside shooterbase so it looks physically attached
-      ctx.drawImage(shooterImg, -spriteW / 2, -spriteH * 0.84, spriteW, spriteH);
+      const spriteW = 88;
+      const spriteH = 136;
+      ctx.drawImage(shooterImg, -spriteW / 2, -spriteH * 0.72, spriteW, spriteH);
     } else {
       ctx.fillStyle = '#e2e8f0';
       ctx.beginPath(); ctx.roundRect(-12, -74 + recoilOffset, 24, 74, 9); ctx.fill();
@@ -1093,21 +1077,36 @@
     }
     ctx.restore();
 
-    // 2. Shooter base pinned flush to the very bottom
+    // 2. Taller shooter base pinned flush to the bottom
     ctx.save();
     if (shooterBaseImg && shooterBaseImg.complete && shooterBaseImg.naturalWidth > 0) {
       ctx.drawImage(shooterBaseImg, shooterX - baseW / 2, H - baseH, baseW, baseH);
     } else {
-      ctx.beginPath(); ctx.arc(shooterX, H + 8, 44, Math.PI, 0, false);
+      ctx.beginPath(); ctx.arc(shooterX, H + 4, 56, Math.PI, 0, false);
       ctx.fillStyle = '#1e293b'; ctx.fill();
       ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2.5; ctx.stroke();
     }
     ctx.restore();
 
-    // 3. Active loaded bubble sitting right at the mount
+    // 3. Glowing energy light bridging base & cannon mount so no gap shows
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const glowY = shooterY + 12;
+    const glow = ctx.createRadialGradient(shooterX, glowY, 4, shooterX, glowY, 54 * pulse);
+    glow.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+    glow.addColorStop(0.28, 'rgba(56, 232, 255, 0.72)');
+    glow.addColorStop(0.62, 'rgba(168, 85, 247, 0.34)');
+    glow.addColorStop(1, 'rgba(168, 85, 247, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.ellipse(shooterX, glowY, 56 * pulse, 34 * pulse, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 4. Active loaded bubble sitting right at the mount
     if (!activeShot) drawBubble(shooterX, shooterY, R, currentColor, false);
 
-    // 4. Next bubble preview badge
+    // 5. Next bubble preview badge
     ctx.save();
     ctx.fillStyle = 'rgba(15, 10, 40, 0.8)';
     ctx.strokeStyle = 'rgba(56, 232, 255, 0.55)';
@@ -1181,7 +1180,7 @@
     }
 
     if (activeShot) drawBubble(activeShot.x, activeShot.y, R, activeShot.color, false);
-    drawShooter();
+    drawShooter(now);
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
@@ -1253,7 +1252,6 @@
   document.getElementById('btn-menu-sound').addEventListener('click', toggleSound);
   document.getElementById('toggle-sound').addEventListener('click', toggleSound);
 
-  document.getElementById('btn-skip').addEventListener('click', skipLevel);
   document.getElementById('btn-pause').addEventListener('click', () => {
     if (isGameOver) return; isPaused = true; document.getElementById('modal-pause').classList.add('active');
   });
