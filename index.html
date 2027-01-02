@@ -13,7 +13,7 @@
     --neon-gold: #fbbf24;
     --danger-red: #ff3b6b;
     --bg-dark: #09061a;
-    --glass: rgba(20, 14, 52, 0.78);
+    --glass: rgba(20, 14, 52, 0.76);
     --glass-border: rgba(56, 232, 255, 0.45);
     --text-main: #f8fafc;
     --text-dim: #cbd5e1;
@@ -50,56 +50,16 @@
     box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
   }
 
-  /* LOADING SCREEN */
-  #loading-screen {
+  /* Homepage Artwork Layer */
+  #homepage-art {
     position: absolute;
     inset: 0;
-    z-index: 60;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    background: radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.28), rgba(9, 6, 26, 0.98) 70%);
-    transition: opacity 0.35s ease, visibility 0.35s ease;
-  }
-  #loading-screen.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  #loading-logo-wrap {
-    width: min(260px, 72vw);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    filter: drop-shadow(0 0 22px rgba(56, 232, 255, 0.55));
-  }
-  #loading-logo-wrap img {
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-    display: block;
-  }
-  .loader-bar {
-    width: 180px;
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    overflow: hidden;
-  }
-  .loader-bar > span {
-    display: block;
-    width: 48%;
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
-    animation: loaderSlide 1.05s ease-in-out infinite;
-  }
-  @keyframes loaderSlide {
-    0% { transform: translateX(-80%); }
-    50% { transform: translateX(170%); }
-    100% { transform: translateX(-80%); }
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    background-image:
+      linear-gradient(180deg, rgba(9,6,26,0.35) 0%, rgba(9,6,26,0.12) 45%, rgba(9,6,26,0.72) 100%),
+      radial-gradient(circle at 50% 25%, #38e8ff44 0%, #a855f744 45%, #0f172a 100%);
   }
 
   .screen {
@@ -109,12 +69,12 @@
     display: none;
     flex-direction: column;
     padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
-    animation: fadeIn 0.2s ease;
+    animation: fadeIn 0.25s ease;
   }
   .screen.active { display: flex; }
 
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
+    from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
@@ -156,6 +116,12 @@
     padding: 12px 18px;
   }
 
+  .btn-danger {
+    background: linear-gradient(135deg, #f43f5e, #be123c);
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+
   .btn-icon {
     width: 44px;
     height: 44px;
@@ -169,39 +135,12 @@
     align-items: center;
     justify-content: center;
   }
-  .btn-icon:active { transform: scale(0.93); }
 
-  /* MAIN MENU + VIDEO BACKGROUND */
+  /* MAIN MENU */
   #screen-menu {
     justify-content: space-between;
     align-items: center;
     text-align: center;
-    background: #09061a;
-    overflow: hidden;
-  }
-
-  #homepage-video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  #homepage-scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgba(9, 6, 26, 0.35) 0%, rgba(9, 6, 26, 0.08) 45%, rgba(9, 6, 26, 0.72) 100%);
-  }
-
-  .menu-topbar,
-  .menu-footer {
-    position: relative;
-    z-index: 2;
   }
 
   .menu-topbar {
@@ -225,6 +164,23 @@
     font-size: 14px;
   }
 
+  .piggy-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(30, 16, 64, 0.9);
+    border: 1px solid var(--neon-pink);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 0 14px rgba(244, 114, 182, 0.4);
+  }
+  .piggy-btn:active { transform: scale(0.94); }
+
   .menu-footer {
     width: 100%;
     display: flex;
@@ -235,12 +191,12 @@
 
   .disclaimer-note {
     font-size: 10px;
-    color: rgba(248, 250, 252, 0.84);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    color: rgba(248, 250, 252, 0.78);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   }
 
   /* GAMEPLAY */
-  #screen-game { padding: 0; overflow: hidden; background: #09061a; }
+  #screen-game { padding: 0; overflow: hidden; }
 
   .game-hud {
     position: relative;
@@ -254,20 +210,20 @@
     gap: 6px;
   }
 
-  .hud-group { display: flex; align-items: center; gap: 5px; }
+  .hud-group { display: flex; align-items: center; gap: 6px; }
 
   .hud-badge {
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 48px;
-    padding: 4px 6px;
+    min-width: 54px;
+    padding: 4px 8px;
     border-radius: 12px;
     background: rgba(20, 14, 52, 0.88);
     border: 1px solid rgba(56, 232, 255, 0.4);
   }
   .hud-label { font-size: 9px; text-transform: uppercase; color: var(--text-dim); }
-  .hud-val { font-size: 13px; font-weight: 800; color: #fff; }
+  .hud-val { font-size: 14px; font-weight: 800; color: #fff; }
   .hud-val.gold { color: var(--neon-gold); }
   .hud-val.cyan { color: var(--neon-cyan); }
   .hud-val.warn { color: var(--danger-red); }
@@ -279,20 +235,29 @@
     overflow: hidden;
     touch-action: none;
   }
-  #canvas-wrap.shake {
-    animation: dropShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-  }
-  @keyframes dropShake {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    20% { transform: translate3d(-5px, 4px, 0); }
-    40% { transform: translate3d(5px, -3px, 0); }
-    60% { transform: translate3d(-4px, -2px, 0); }
-    80% { transform: translate3d(3px, 2px, 0); }
-  }
   #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
+  /* Small Bikini Anime Character in bottom-left, rising up from danger line */
+  #companion-hud {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    width: 64px;
+    height: 92px;
+    pointer-events: none;
+    z-index: 4;
+    transform: translateY(0px);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 0 10px rgba(56, 232, 255, 0.55));
+  }
+  #companion-hud img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+
   /* SETTINGS */
-  #screen-settings { background: #09061a; }
   .sub-header {
     display: flex;
     align-items: center;
@@ -356,6 +321,29 @@
   .modal-stat { font-size: 14px; color: var(--text-dim); }
   .modal-stat strong { color: var(--neon-gold); }
 
+  .ad-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 4px 0;
+  }
+  .ad-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--neon-pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .ad-dot.done {
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+    border-color: transparent;
+    color: #09061a;
+  }
+
   #toast {
     position: absolute;
     top: 66px;
@@ -378,32 +366,15 @@
 </head>
 <body>
 <div id="app">
-  <!-- LOADING SCREEN -->
-  <div id="loading-screen" aria-label="Loading BubbleCosmos">
-    <div id="loading-logo-wrap"></div>
-    <div class="loader-bar"><span></span></div>
-  </div>
-
+  <div id="homepage-art"></div>
   <div id="toast"></div>
 
   <!-- MAIN MENU -->
   <section id="screen-menu" class="screen active">
-    <video
-      id="homepage-video"
-      autoplay
-      loop
-      muted
-      playsinline
-      preload="metadata"
-      poster="./assets/homepage.png"
-    >
-      <source src="./assets/homepage.mp4" type="video/mp4" />
-    </video>
-    <div id="homepage-scrim"></div>
-
     <div class="menu-topbar">
       <div class="pill">💎 <span id="menu-gems">0</span></div>
       <div style="display:flex;gap:6px;align-items:center;">
+        <button class="piggy-btn" id="btn-piggy" aria-label="Piggy Bank">🐷 <span id="piggy-count">0/5</span></button>
         <button class="btn-icon" id="btn-menu-sound" aria-label="Toggle Audio">🔊</button>
         <button class="btn-icon" id="btn-menu-settings" aria-label="Settings">⚙️</button>
       </div>
@@ -424,12 +395,11 @@
         <div class="hud-badge"><span class="hud-label">Left</span><span class="hud-val" id="hud-left">0</span></div>
         <div class="hud-badge"><span class="hud-label">Drop</span><span class="hud-val" id="hud-timer">20s</span></div>
       </div>
-      <div class="hud-group">
-        <button class="btn-icon" id="btn-pause" aria-label="Pause">⏸️</button>
-      </div>
+      <button class="btn-icon" id="btn-pause" aria-label="Pause">⏸️</button>
     </div>
     <div id="canvas-wrap">
       <canvas id="game-canvas"></canvas>
+      <div id="companion-hud"></div>
     </div>
   </section>
 
@@ -443,11 +413,30 @@
     <div class="glass-card setting-row">
       <div>
         <div style="font-weight:700">Music & Sound</div>
-        <div style="font-size:12px;color:var(--text-dim)">Royalty-free synth loop & SFX</div>
+        <div style="font-size:12px;color:var(--text-dim)">Relaxing synth loop & SFX</div>
       </div>
       <div class="toggle on" id="toggle-sound"></div>
     </div>
+    <div class="glass-card setting-row">
+      <div>
+        <div style="font-weight:700">Reset Progress</div>
+        <div style="font-size:12px;color:var(--text-dim)">Reset level, gems & piggy bank</div>
+      </div>
+      <button class="btn btn-danger" id="btn-reset">Reset</button>
+    </div>
   </section>
+
+  <!-- PIGGY BANK / 5-AD REWARD MODAL -->
+  <div class="modal-overlay" id="modal-piggy">
+    <div class="glass-card modal-box">
+      <h2 style="color:var(--neon-pink)">🐷 Cosmic Piggy Bank</h2>
+      <div class="modal-stat">Watch 5 ads to crack the bank and claim gems.</div>
+      <div class="modal-stat">Next cycle reward: <strong id="piggy-reward-preview">10 💎</strong></div>
+      <div class="ad-dots" id="piggy-dots"></div>
+      <button class="btn btn-primary" id="btn-watch-ad">📺 Watch Ad Slot</button>
+      <button class="btn btn-secondary" id="btn-close-piggy">Close</button>
+    </div>
+  </div>
 
   <!-- PAUSE -->
   <div class="modal-overlay" id="modal-pause">
@@ -485,168 +474,114 @@
 (() => {
   'use strict';
 
-  const LOGO_SRC = './assets/logo.png';
-  const SHOOTER_SRC = './assets/bgs/shooter.png';
-  const SHOOTER_BASE_SRC = './assets/bgs/shooterbase.png';
-  const BG_COUNT = 13;
-  const BG_IMAGE_BASE = './assets/bgs/bg-';
-  const TOTAL_LEVELS = 500;
+  // GitHub Pages asset paths
+  const HOMEPAGE_IMAGE_URL = './assets/homepage.jpg';
+  const CHARACTER_IMAGE_BASE = './assets/chars/char-'; // expects char-1.jpg .. char-10.jpg
+  const BUBBLE_SPRITE_BASE = './assets/bubbles/';
 
   const BUBBLE_COLORS = [
-    { id: 0, hex: '#38e8ff', light: '#a5f3fc', dark: '#0891b2' },
-    { id: 1, hex: '#f472b6', light: '#fbcfe8', dark: '#db2777' },
-    { id: 2, hex: '#a855f7', light: '#e9d5ff', dark: '#7e22ce' },
-    { id: 3, hex: '#fbbf24', light: '#fef08a', dark: '#b45309' },
-    { id: 4, hex: '#4ade80', light: '#bbf7d0', dark: '#15803d' },
-    { id: 5, hex: '#3b82f6', light: '#bfdbfe', dark: '#1d4ed8' }
+    { id: 0, sprite: 'bubble-cyan.png',   hex: '#38e8ff', light: '#a5f3fc', dark: '#0891b2' },
+    { id: 1, sprite: 'bubble-pink.png',   hex: '#f472b6', light: '#fbcfe8', dark: '#db2777' },
+    { id: 2, sprite: 'bubble-purple.png', hex: '#a855f7', light: '#e9d5ff', dark: '#7e22ce' },
+    { id: 3, sprite: 'bubble-golden.png', hex: '#fbbf24', light: '#fef08a', dark: '#b45309' },
+    { id: 4, sprite: 'bubble-green.png',  hex: '#4ade80', light: '#bbf7d0', dark: '#15803d' },
+    { id: 5, sprite: 'bubble-blue.png',   hex: '#3b82f6', light: '#bfdbfe', dark: '#1d4ed8' }
   ];
 
-  const BASE_LEVELS = [
-    { colors: 3, rows: ['00112200','0112200','11220011','2200112'] },
-    { colors: 3, rows: ['01201201','1201201','20120120','0011220','..0120..'] },
-    { colors: 4, rows: ['00112233','1122330','22330011','3300112','01230123'] },
-    { colors: 4, rows: ['00.11.22','0.33.11','22.00.33','3.11.22','00223311'] },
-    { colors: 4, rows: ['01230123','1230123','23012301','3012301','01230123','1230123'] },
-    { colors: 5, rows: ['00114422','0114422','33.00.44','33.11.2','44223300','.112233.'] },
-    { colors: 5, rows: ['00112233','4400112','3344..00','1122.33','22334400','0011223'] },
-    { colors: 5, rows: ['04142434','1323034','20314203','4120341','32410324','0123401'] },
-    { colors: 6, rows: ['01234501','2345012','45012345','1234501','54321054','.234501.','..3450..'] },
-    { colors: 6, rows: ['05142305','5142305','14230514','4230514','23051423','3051423','01234501'] }
+  // Preload custom bubble sprites with automatic canvas fallback
+  const bubbleSprites = BUBBLE_COLORS.map((c) => {
+    const img = new Image();
+    img.ready = false;
+    img.onload = () => { img.ready = true; };
+    img.onerror = () => { img.ready = false; };
+    img.src = `${BUBBLE_SPRITE_BASE}${c.sprite}`;
+    return img;
+  });
+
+  // Distinct sci-fi bikini anime character palette fallback per level (1..10)
+  const LEVEL_CHARACTERS = [
+    { name: 'Aqua',      hair: '#38e8ff', bikini: '#38e8ff', trim: '#f8fafc' },
+    { name: 'Sakura',    hair: '#f472b6', bikini: '#f472b6', trim: '#fbbf24' },
+    { name: 'Violet',    hair: '#c084fc', bikini: '#a855f7', trim: '#38e8ff' },
+    { name: 'Solaris',   hair: '#fbbf24', bikini: '#f59e0b', trim: '#fef08a' },
+    { name: 'Mint',      hair: '#34d399', bikini: '#10b981', trim: '#e0f2fe' },
+    { name: 'Coral',     hair: '#fb7185', bikini: '#e11d48', trim: '#fde047' },
+    { name: 'Cobalt',    hair: '#60a5fa', bikini: '#2563eb', trim: '#f472b6' },
+    { name: 'Starlight', hair: '#e879f9', bikini: '#9333ea', trim: '#67e8f9' },
+    { name: 'Amber',     hair: '#fdba74', bikini: '#ea580c', trim: '#38e8ff' },
+    { name: 'Nebula',    hair: '#a5f3fc', bikini: '#ec4899', trim: '#a855f7' }
   ];
 
-  function getLevelGemCount(lvlNum) {
-    if (lvlNum <= 10) return 5;
-    if (lvlNum <= 25) return 4;
-    if (lvlNum <= 50) return 3;
-    if (lvlNum <= 75) return 2;
-    return 1;
+  const LEVELS = [
+    { colors: 3, gemCount: 5, rows: ['00112200','0112200','11220011','2200112'] },
+    { colors: 3, gemCount: 5, rows: ['01201201','1201201','20120120','0011220','..0120..'] },
+    { colors: 4, gemCount: 4, rows: ['00112233','1122330','22330011','3300112','01230123'] },
+    { colors: 4, gemCount: 4, rows: ['00.11.22','0.33.11','22.00.33','3.11.22','00223311'] },
+    { colors: 4, gemCount: 3, rows: ['01230123','1230123','23012301','3012301','01230123','1230123'] },
+    { colors: 5, gemCount: 3, rows: ['00114422','0114422','33.00.44','33.11.2','44223300','.112233.'] },
+    { colors: 5, gemCount: 2, rows: ['00112233','4400112','3344..00','1122.33','22334400','0011223'] },
+    { colors: 5, gemCount: 2, rows: ['04142434','1323034','20314203','4120341','32410324','0123401'] },
+    { colors: 6, gemCount: 1, rows: ['01234501','2345012','45012345','1234501','54321054','.234501.','..3450..'] },
+    { colors: 6, gemCount: 1, rows: ['05142305','5142305','14230514','4230514','23051423','3051423','01234501'] }
+  ];
+
+  // Piggy Bank reward schedule: 10 x2, 8 x2, then fixed 5
+  const PIGGY_SCHEDULE = [10, 10, 8, 8];
+  function getPiggyReward(cycleIndex) {
+    return cycleIndex < PIGGY_SCHEDULE.length ? PIGGY_SCHEDULE[cycleIndex] : 5;
   }
 
-  function getLevelData(lvlNum) {
-    const base = BASE_LEVELS[(lvlNum - 1) % BASE_LEVELS.length];
-    const shift = Math.floor((lvlNum - 1) / BASE_LEVELS.length);
-    const colors = lvlNum <= 15 ? Math.min(4, base.colors) : lvlNum <= 40 ? Math.min(5, base.colors + 1) : 6;
-    const rows = base.rows.map(row =>
-      row.split('').map(ch => {
-        if (ch === '.') return '.';
-        const v = (parseInt(ch, 10) + shift) % colors;
-        return String(v);
-      }).join('')
-    );
-    return { colors, gemCount: getLevelGemCount(lvlNum), rows };
-  }
-
-  const SAVE_KEY = 'bubblecosmos_v9_save';
-  const defaultState = { unlockedLevel: 1, gems: 0, sound: true };
+  const SAVE_KEY = 'bubblecosmos_v2_save';
+  const defaultState = {
+    unlockedLevel: 1,
+    gems: 0,
+    sound: true,
+    piggyAdsWatched: 0,
+    piggyCyclesCompleted: 0
+  };
 
   let state = loadState();
   function loadState() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(SAVE_KEY)) || {};
-      const lvl = Number(parsed.unlockedLevel);
-      return {
-        unlockedLevel: Number.isFinite(lvl) && lvl >= 1 && lvl <= TOTAL_LEVELS ? lvl : 1,
-        gems: Number.isFinite(Number(parsed.gems)) ? Number(parsed.gems) : 0,
-        sound: typeof parsed.sound === 'boolean' ? parsed.sound : true
-      };
+      return { ...defaultState, ...(JSON.parse(localStorage.getItem(SAVE_KEY)) || {}) };
     } catch { return { ...defaultState }; }
   }
   function saveState() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
   }
 
-  /* Loading Logo Setup */
-  function initLoadingScreen() {
-    const wrapLogo = document.getElementById('loading-logo-wrap');
-    wrapLogo.innerHTML = `
-      <svg viewBox="0 0 320 110" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="bcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#38e8ff"/>
-            <stop offset="55%" stop-color="#a855f7"/>
-            <stop offset="100%" stop-color="#f472b6"/>
-          </linearGradient>
-        </defs>
-        <text x="160" y="64" text-anchor="middle" font-size="40" font-weight="900" fill="url(#bcGrad)" letter-spacing="1.5">BubbleCosmos</text>
-        <text x="160" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#cbd5e1" letter-spacing="3">COSMIC ARCADE</text>
-      </svg>
-    `;
-    const img = new Image();
-    img.alt = 'BubbleCosmos logo';
-    img.onload = () => { wrapLogo.innerHTML = ''; wrapLogo.appendChild(img); };
-    img.src = LOGO_SRC;
-
-    const finish = () => {
-      const loader = document.getElementById('loading-screen');
-      if (loader) loader.classList.add('hidden');
-    };
-    if (document.readyState === 'complete') {
-      setTimeout(finish, 450);
-    } else {
-      window.addEventListener('load', () => setTimeout(finish, 450), { once: true });
-      setTimeout(finish, 1800);
-    }
-  }
-
-  /* No-Copyright Procedural Synth Music + SFX */
+  /* Relaxing Web Audio Synth Music + SFX */
   let audioCtx = null;
   let musicTimer = null;
-  const AMBIENT_NOTES = [
-    220.00, 261.63, 329.63, 392.00,
-    246.94, 293.66, 392.00, 493.88,
-    196.00, 246.94, 293.66, 392.00,
-    220.00, 329.63, 440.00, 329.63
-  ];
+  const CHORD_NOTES = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63];
   let noteIdx = 0;
 
   function ensureAudio() {
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      return audioCtx;
-    } catch { return null; }
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
   }
 
   function startMusicLoop() {
     if (musicTimer || !state.sound) return;
+    ensureAudio();
     musicTimer = setInterval(() => {
-      if (!state.sound) return;
-      const ctxAudio = ensureAudio();
-      if (!ctxAudio || ctxAudio.state !== 'running') return;
+      if (!state.sound || !audioCtx) return;
       try {
-        const now = ctxAudio.currentTime;
-        const freq = AMBIENT_NOTES[noteIdx % AMBIENT_NOTES.length];
+        const freq = CHORD_NOTES[noteIdx % CHORD_NOTES.length];
         noteIdx++;
-
-        const osc = ctxAudio.createOscillator();
-        const pad = ctxAudio.createOscillator();
-        const filter = ctxAudio.createBiquadFilter();
-        const gain = ctxAudio.createGain();
-
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
-        pad.type = 'sine';
-        pad.frequency.setValueAtTime(freq * 0.5, now);
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1100, now);
-
-        gain.gain.setValueAtTime(0.0008, now);
-        gain.gain.linearRampToValueAtTime(0.028, now + 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.0006, now + 1.05);
-
-        osc.connect(filter);
-        pad.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctxAudio.destination);
-
-        osc.start(now);
-        pad.start(now);
-        osc.stop(now + 1.1);
-        pad.stop(now + 1.1);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.032, audioCtx.currentTime + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.65);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.7);
       } catch {}
-    }, 520);
+    }, 1150);
   }
 
   function stopMusicLoop() {
@@ -655,20 +590,19 @@
 
   function playTone(freq, endFreq, dur, type = 'sine', vol = 0.12) {
     if (!state.sound) return;
-    const ctxAudio = ensureAudio();
-    if (!ctxAudio) return;
     try {
-      const osc = ctxAudio.createOscillator();
-      const gain = ctxAudio.createGain();
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctxAudio.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), ctxAudio.currentTime + dur);
-      gain.gain.setValueAtTime(vol, ctxAudio.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + dur);
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), audioCtx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
       osc.connect(gain);
-      gain.connect(ctxAudio.destination);
+      gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(ctxAudio.currentTime + dur);
+      osc.stop(audioCtx.currentTime + dur);
     } catch {}
   }
 
@@ -682,6 +616,41 @@
     fail:   () => playTone(270, 75, 0.4, 'sawtooth', 0.12)
   };
 
+  /* Bikini Anime Character SVG Fallback */
+  function bikiniCharSVG(lvlNum) {
+    const c = LEVEL_CHARACTERS[(lvlNum - 1) % LEVEL_CHARACTERS.length];
+    return `
+      <svg viewBox="0 0 90 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="24" rx="18" ry="20" fill="${c.hair}"/>
+        <circle cx="45" cy="28" r="14" fill="#ffe4d6"/>
+        <path d="M31 24 Q45 12 59 24 Q52 20 45 25 Q38 20 31 24Z" fill="${c.hair}"/>
+        <circle cx="40" cy="29" r="2.2" fill="#1e1b4b"/>
+        <circle cx="50" cy="29" r="2.2" fill="#1e1b4b"/>
+        <path d="M42 35 Q45 38 48 35" fill="none" stroke="#be123c" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M31 44 Q45 48 59 44 L55 76 L35 76 Z" fill="#ffe4d6"/>
+        <circle cx="38" cy="54" r="6.5" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.5"/>
+        <circle cx="52" cy="54" r="6.5" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.5"/>
+        <path d="M34 72 Q45 78 56 72 L52 84 L38 84 Z" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.4"/>
+        <rect x="35" y="83" width="8.5" height="42" rx="4" fill="#ffe4d6"/>
+        <rect x="46.5" y="83" width="8.5" height="42" rx="4" fill="#ffe4d6"/>
+      </svg>
+    `;
+  }
+
+  function renderLevelCharacter(lvlNum) {
+    const comp = document.getElementById('companion-hud');
+    const img = new Image();
+    img.alt = `Level ${lvlNum} character`;
+    img.onload = () => {
+      comp.innerHTML = '';
+      comp.appendChild(img);
+    };
+    img.onerror = () => {
+      comp.innerHTML = bikiniCharSVG(lvlNum);
+    };
+    img.src = `${CHARACTER_IMAGE_BASE}${lvlNum}.jpg`;
+  }
+
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -691,24 +660,36 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
-  const homepageVideo = document.getElementById('homepage-video');
-  function syncHomepageVideo(isMenu) {
-    if (!homepageVideo) return;
-    if (isMenu) homepageVideo.play().catch(() => {});
-    else homepageVideo.pause();
-  }
-
   function syncUI() {
+    if (HOMEPAGE_IMAGE_URL) {
+      document.getElementById('homepage-art').style.backgroundImage =
+        `linear-gradient(180deg, rgba(9,6,26,0.22) 0%, rgba(9,6,26,0.08) 50%, rgba(9,6,26,0.72) 100%), url("${HOMEPAGE_IMAGE_URL}")`;
+    }
     document.getElementById('menu-gems').textContent = state.gems;
+    document.getElementById('piggy-count').textContent = `${state.piggyAdsWatched}/5`;
     document.getElementById('btn-menu-sound').textContent = state.sound ? '🔊' : '🔇';
     document.getElementById('toggle-sound').classList.toggle('on', state.sound);
+    renderPiggyModal();
+  }
+
+  function renderPiggyModal() {
+    const reward = getPiggyReward(state.piggyCyclesCompleted);
+    document.getElementById('piggy-reward-preview').textContent = `${reward} 💎`;
+    const dots = document.getElementById('piggy-dots');
+    dots.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const d = document.createElement('div');
+      d.className = `ad-dot ${i < state.piggyAdsWatched ? 'done' : ''}`;
+      d.textContent = i < state.piggyAdsWatched ? '✓' : (i + 1);
+      dots.appendChild(d);
+    }
+    document.getElementById('btn-watch-ad').textContent =
+      state.piggyAdsWatched >= 4 ? `📺 Watch 5th Ad & Claim ${reward} 💎` : `📺 Watch Ad (${state.piggyAdsWatched + 1}/5)`;
   }
 
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    const target = document.getElementById(id);
-    if (target) target.classList.add('active');
-    syncHomepageVideo(id === 'screen-menu');
+    document.getElementById(id).classList.add('active');
     if (id !== 'screen-game') stopGameLoop();
     syncUI();
   }
@@ -730,51 +711,18 @@
   const BUBBLE_SPEED = 14;
 
   let W = 360, H = 560, R = 21, gridOffsetX = 0, topY = 14, dangerY = 420;
-  let shooterX = 180, shooterY = 500, shooterRecoil = 0;
+  let shooterX = 180, shooterY = 500;
   let currentLevel = 1, grid = [], pendingGems = 0, activeShot = null;
   let currentColor = 0, nextColor = 1, aimAngle = -Math.PI / 2;
   let isAiming = false, isPaused = false, isGameOver = false;
   let descentRows = 0, descentTimer = DESCENT_INTERVAL, lastFrameTime = 0, rafId = null;
   let particles = [], floatingTexts = [], pointerBound = false;
 
-  let lastBgIndex = -1;
-  let currentBgImg = null;
-  let shooterImg = null;
-  let shooterBaseImg = null;
-
-  function loadShooterSprites() {
-    const sImg = new Image();
-    sImg.onload = () => { shooterImg = sImg; };
-    sImg.onerror = () => { shooterImg = null; };
-    sImg.src = SHOOTER_SRC;
-
-    const bImg = new Image();
-    bImg.onload = () => { shooterBaseImg = bImg; };
-    bImg.onerror = () => { shooterBaseImg = null; };
-    bImg.src = SHOOTER_BASE_SRC;
-  }
-
-  function pickRandomBackground() {
-    let idx = Math.floor(Math.random() * BG_COUNT) + 1;
-    if (BG_COUNT > 1 && idx === lastBgIndex) idx = (idx % BG_COUNT) + 1;
-    lastBgIndex = idx;
-    const img = new Image();
-    img.onload = () => { currentBgImg = img; };
-    img.onerror = () => { currentBgImg = null; };
-    img.src = `${BG_IMAGE_BASE}${idx}.jpg`;
-  }
-
-  function triggerDropShake() {
-    wrap.classList.remove('shake');
-    void wrap.offsetWidth;
-    wrap.classList.add('shake');
-  }
-
   function resizeCanvas() {
     const rect = wrap.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.max(280, rect.width || window.innerWidth || 360);
-    H = Math.max(380, (rect.height || window.innerHeight - 64) || 560);
+    W = Math.max(280, rect.width);
+    H = Math.max(380, rect.height);
     canvas.width = Math.floor(W * dpr);
     canvas.height = Math.floor(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -783,8 +731,33 @@
     gridOffsetX = (W - (COLS * R * 2 + R)) / 2 + R;
     topY = R + 8;
     shooterX = W / 2;
-    shooterY = H - 64;
-    dangerY = shooterY - 76;
+    shooterY = H - 56;
+    dangerY = shooterY - 62;
+    updateCompanionPosition();
+  }
+
+  function updateCompanionPosition() {
+    const comp = document.getElementById('companion-hud');
+    const bottomBubbleY = getLowestBubbleBottomY();
+    if (bottomBubbleY > dangerY - 90) {
+      const lift = Math.min(110, (bottomBubbleY - (dangerY - 90)) * 1.1);
+      comp.style.transform = `translateY(-${lift}px) scale(0.92)`;
+    } else {
+      comp.style.transform = 'translateY(0px) scale(0.88)';
+    }
+  }
+
+  function getLowestBubbleBottomY() {
+    let maxY = 0;
+    for (let r = 0; r < grid.length; r++) {
+      for (let c = 0; c < grid[r].length; c++) {
+        if (grid[r][c]) {
+          const y = cellToXY(r, c).y + R;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    return maxY;
   }
 
   function rowCols(r) { return (r % 2 === 0) ? COLS : COLS - 1; }
@@ -818,52 +791,43 @@
   }
 
   function startLevel(lvlNum) {
-    closeModals();
-    showScreen('screen-game');
-    stopGameLoop();
+    currentLevel = lvlNum;
+    const data = LEVELS[lvlNum - 1];
+    grid = []; particles = []; floatingTexts = []; activeShot = null;
+    pendingGems = 0; descentRows = 0; descentTimer = DESCENT_INTERVAL;
+    isPaused = false; isGameOver = false; isAiming = false; aimAngle = -Math.PI / 2;
 
-    try {
-      currentLevel = Math.max(1, Math.min(TOTAL_LEVELS, Number(lvlNum) || 1));
-      const data = getLevelData(currentLevel);
-      grid = []; particles = []; floatingTexts = []; activeShot = null;
-      pendingGems = 0; descentRows = 0; descentTimer = DESCENT_INTERVAL; shooterRecoil = 0;
-      isPaused = false; isGameOver = false; isAiming = false; aimAngle = -Math.PI / 2;
-
-      const coords = [];
-      for (let r = 0; r < data.rows.length; r++) {
-        const maxC = rowCols(r);
-        const row = new Array(maxC).fill(null);
-        for (let c = 0; c < maxC; c++) {
-          const ch = data.rows[r][c];
-          if (ch && ch !== '.') {
-            row[c] = { color: parseInt(ch, 10) % data.colors, gem: false };
-            coords.push([r, c]);
-          }
+    const coords = [];
+    for (let r = 0; r < data.rows.length; r++) {
+      const maxC = rowCols(r);
+      const row = new Array(maxC).fill(null);
+      for (let c = 0; c < maxC; c++) {
+        const ch = data.rows[r][c];
+        if (ch && ch !== '.') {
+          row[c] = { color: parseInt(ch, 10) % data.colors, gem: false };
+          coords.push([r, c]);
         }
-        grid.push(row);
       }
-      coords.sort(() => Math.random() - 0.5);
-      for (let i = 0; i < Math.min(data.gemCount, coords.length); i++) {
-        const [gr, gc] = coords[i];
-        grid[gr][gc].gem = true;
-      }
-
-      currentColor = pickColor();
-      nextColor = pickColor();
-
-      pickRandomBackground();
-      resizeCanvas();
-      updateHUD();
-      bindInputOnce();
-      if (state.sound) {
-        ensureAudio();
-        startMusicLoop();
-      }
-    } catch {
-      showToast('Recovered level start');
+      grid.push(row);
+    }
+    coords.sort(() => Math.random() - 0.5);
+    for (let i = 0; i < Math.min(data.gemCount, coords.length); i++) {
+      const [gr, gc] = coords[i];
+      grid[gr][gc].gem = true;
     }
 
+    currentColor = pickColor();
+    nextColor = pickColor();
+
+    renderLevelCharacter(currentLevel);
+    closeModals();
+    showScreen('screen-game');
+    resizeCanvas();
+    updateHUD();
+    bindInputOnce();
+    startMusicLoop();
     lastFrameTime = performance.now();
+    stopGameLoop();
     rafId = requestAnimationFrame(gameLoop);
   }
 
@@ -879,6 +843,7 @@
     const tEl = document.getElementById('hud-timer');
     tEl.textContent = `${secs}s`;
     tEl.classList.toggle('warn', secs <= 5);
+    updateCompanionPosition();
   }
 
   function spawnParticles(x, y, hex, n = 8) {
@@ -985,11 +950,11 @@
   function handleWin() {
     isGameOver = true; stopGameLoop(); sfx.win();
     state.gems += pendingGems;
-    if (currentLevel >= state.unlockedLevel && currentLevel < TOTAL_LEVELS) state.unlockedLevel = currentLevel + 1;
+    if (currentLevel >= state.unlockedLevel && currentLevel < LEVELS.length) state.unlockedLevel = currentLevel + 1;
     saveState();
     document.getElementById('win-gems-earned').textContent = `+${pendingGems} 💎`;
     document.getElementById('win-gems-total').textContent = `${state.gems} 💎`;
-    document.getElementById('btn-next-level').style.display = currentLevel < TOTAL_LEVELS ? 'inline-flex' : 'none';
+    document.getElementById('btn-next-level').style.display = currentLevel < LEVELS.length ? 'inline-flex' : 'none';
     document.getElementById('modal-win').classList.add('active');
     syncUI();
   }
@@ -1002,35 +967,25 @@
     syncUI();
   }
 
-  function drawBackground() {
-    if (currentBgImg && currentBgImg.complete && currentBgImg.naturalWidth > 0) {
-      const imgRatio = currentBgImg.naturalWidth / currentBgImg.naturalHeight;
-      const boxRatio = W / H;
-      let dw = W, dh = H, dx = 0, dy = 0;
-      if (imgRatio > boxRatio) { dw = H * imgRatio; dx = (W - dw) / 2; }
-      else { dh = W / imgRatio; dy = (H - dh) / 2; }
-      ctx.drawImage(currentBgImg, dx, dy, dw, dh);
-      ctx.fillStyle = 'rgba(9, 6, 26, 0.34)';
-      ctx.fillRect(0, 0, W, H);
-    } else {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#120a33');
-      g.addColorStop(1, '#09061a');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-    }
-  }
-
   function drawBubble(x, y, radius, colorIdx, isGem = false) {
-    const c = BUBBLE_COLORS[colorIdx] || BUBBLE_COLORS[0];
+    const idx = colorIdx % BUBBLE_COLORS.length;
+    const c = BUBBLE_COLORS[idx] || BUBBLE_COLORS[0];
+    const sprite = bubbleSprites[idx];
+
     ctx.save();
-    const g = ctx.createRadialGradient(x - radius*0.32, y - radius*0.32, radius*0.1, x, y, radius);
-    g.addColorStop(0, c.light); g.addColorStop(0.55, c.hex); g.addColorStop(1, c.dark);
-    ctx.beginPath(); ctx.arc(x, y, radius - 1, 0, Math.PI * 2);
-    ctx.fillStyle = g; ctx.fill();
-    ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(x - radius*0.3, y - radius*0.32, radius*0.28, radius*0.16, -0.55, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+    if (sprite && sprite.ready) {
+      const size = radius * 2;
+      ctx.drawImage(sprite, x - radius, y - radius, size, size);
+    } else {
+      const g = ctx.createRadialGradient(x - radius*0.32, y - radius*0.32, radius*0.1, x, y, radius);
+      g.addColorStop(0, c.light); g.addColorStop(0.55, c.hex); g.addColorStop(1, c.dark);
+      ctx.beginPath(); ctx.arc(x, y, radius - 1, 0, Math.PI * 2);
+      ctx.fillStyle = g; ctx.fill();
+      ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x - radius*0.3, y - radius*0.32, radius*0.28, radius*0.16, -0.55, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+    }
+
     if (isGem) {
       ctx.font = `${Math.floor(radius * 0.95)}px serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1053,60 +1008,20 @@
     ctx.restore();
   }
 
-  function drawShooter(now = 0) {
-    const recoilOffset = shooterRecoil * 12;
-    const baseW = 148;
-    const baseH = 98;
-    const pulse = 0.85 + 0.15 * Math.sin(now * 0.005);
-
-    // 1. Rotating shooter barrel anchored deeper inside the base mount
+  function drawShooter() {
     ctx.save();
-    ctx.translate(shooterX, shooterY + recoilOffset * 0.35);
+    ctx.translate(shooterX, shooterY);
+    ctx.beginPath(); ctx.arc(0, 14, 28, Math.PI, 0, false);
+    ctx.fillStyle = '#1e293b'; ctx.fill();
+    ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.rotate(aimAngle + Math.PI / 2);
-
-    if (shooterImg && shooterImg.complete && shooterImg.naturalWidth > 0) {
-      const spriteW = 88;
-      const spriteH = 136;
-      ctx.drawImage(shooterImg, -spriteW / 2, -spriteH * 0.72, spriteW, spriteH);
-    } else {
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath(); ctx.roundRect(-12, -74 + recoilOffset, 24, 74, 9); ctx.fill();
-      ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#f472b6';
-      ctx.beginPath(); ctx.roundRect(-5, -82 + recoilOffset, 10, 10, 3); ctx.fill();
-    }
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.roundRect(-12, -42, 24, 42, 9); ctx.fill();
+    ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
 
-    // 2. Taller shooter base pinned flush to the bottom
-    ctx.save();
-    if (shooterBaseImg && shooterBaseImg.complete && shooterBaseImg.naturalWidth > 0) {
-      ctx.drawImage(shooterBaseImg, shooterX - baseW / 2, H - baseH, baseW, baseH);
-    } else {
-      ctx.beginPath(); ctx.arc(shooterX, H + 4, 56, Math.PI, 0, false);
-      ctx.fillStyle = '#1e293b'; ctx.fill();
-      ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2.5; ctx.stroke();
-    }
-    ctx.restore();
-
-    // 3. Glowing energy light bridging base & cannon mount so no gap shows
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    const glowY = shooterY + 12;
-    const glow = ctx.createRadialGradient(shooterX, glowY, 4, shooterX, glowY, 54 * pulse);
-    glow.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
-    glow.addColorStop(0.28, 'rgba(56, 232, 255, 0.72)');
-    glow.addColorStop(0.62, 'rgba(168, 85, 247, 0.34)');
-    glow.addColorStop(1, 'rgba(168, 85, 247, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.ellipse(shooterX, glowY, 56 * pulse, 34 * pulse, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // 4. Active loaded bubble sitting right at the mount
     if (!activeShot) drawBubble(shooterX, shooterY, R, currentColor, false);
 
-    // 5. Next bubble preview badge
     ctx.save();
     ctx.fillStyle = 'rgba(15, 10, 40, 0.8)';
     ctx.strokeStyle = 'rgba(56, 232, 255, 0.55)';
@@ -1118,14 +1033,12 @@
   function gameLoop(now) {
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
-    shooterRecoil = Math.max(0, shooterRecoil - dt * 5);
 
     if (!isPaused && !isGameOver) {
       descentTimer -= dt;
       if (descentTimer <= 0) {
         descentTimer = DESCENT_INTERVAL;
         descentRows += 1;
-        triggerDropShake();
         sfx.bounce();
         checkDanger();
       }
@@ -1153,7 +1066,6 @@
     }
 
     ctx.clearRect(0, 0, W, H);
-    drawBackground();
     drawDangerLine();
 
     for (let r = 0; r < grid.length; r++) {
@@ -1180,7 +1092,7 @@
     }
 
     if (activeShot) drawBubble(activeShot.x, activeShot.y, R, activeShot.color, false);
-    drawShooter(now);
+    drawShooter();
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
@@ -1215,8 +1127,7 @@
     pointerBound = true;
     canvas.addEventListener('pointerdown', (e) => {
       if (isPaused || isGameOver || activeShot) return;
-      e.preventDefault();
-      try { canvas.setPointerCapture(e.pointerId); } catch {}
+      e.preventDefault(); canvas.setPointerCapture(e.pointerId);
       isAiming = true; updateAim(e);
     }, { passive: false });
     canvas.addEventListener('pointermove', (e) => {
@@ -1229,7 +1140,6 @@
       if (isPaused || isGameOver || activeShot) return;
       updateAim(e);
       activeShot = { x: shooterX, y: shooterY, vx: Math.cos(aimAngle)*BUBBLE_SPEED, vy: Math.sin(aimAngle)*BUBBLE_SPEED, color: currentColor };
-      shooterRecoil = 1;
       sfx.shoot();
     };
     canvas.addEventListener('pointerup', release);
@@ -1246,11 +1156,42 @@
 
   function toggleSound() {
     state.sound = !state.sound;
-    if (state.sound) { ensureAudio(); startMusicLoop(); } else stopMusicLoop();
+    if (state.sound) startMusicLoop(); else stopMusicLoop();
     saveState(); syncUI();
   }
   document.getElementById('btn-menu-sound').addEventListener('click', toggleSound);
   document.getElementById('toggle-sound').addEventListener('click', toggleSound);
+
+  // Piggy Bank 5-Ad Flow
+  document.getElementById('btn-piggy').addEventListener('click', () => {
+    renderPiggyModal();
+    document.getElementById('modal-piggy').classList.add('active');
+  });
+  document.getElementById('btn-close-piggy').addEventListener('click', closeModals);
+  document.getElementById('btn-watch-ad').addEventListener('click', () => {
+    state.piggyAdsWatched += 1;
+    sfx.gem();
+    if (state.piggyAdsWatched >= 5) {
+      const reward = getPiggyReward(state.piggyCyclesCompleted);
+      state.gems += reward;
+      state.piggyAdsWatched = 0;
+      state.piggyCyclesCompleted += 1;
+      showToast(`Piggy Bank cracked! +${reward} 💎`);
+    } else {
+      showToast(`Ad slot ${state.piggyAdsWatched}/5 complete`);
+    }
+    saveState();
+    syncUI();
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    if (confirm('Reset all BubbleCosmos progress?')) {
+      localStorage.removeItem(SAVE_KEY);
+      state = { ...defaultState };
+      syncUI();
+      showToast('Progress reset.');
+    }
+  });
 
   document.getElementById('btn-pause').addEventListener('click', () => {
     if (isGameOver) return; isPaused = true; document.getElementById('modal-pause').classList.add('active');
@@ -1260,15 +1201,12 @@
   });
   document.getElementById('btn-restart-pause').addEventListener('click', () => startLevel(currentLevel));
   document.getElementById('btn-pause-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
-  document.getElementById('btn-next-level').addEventListener('click', () => startLevel(Math.min(TOTAL_LEVELS, currentLevel + 1)));
+  document.getElementById('btn-next-level').addEventListener('click', () => startLevel(Math.min(LEVELS.length, currentLevel + 1)));
   document.getElementById('btn-win-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
   document.getElementById('btn-retry-level').addEventListener('click', () => startLevel(currentLevel));
   document.getElementById('btn-fail-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
 
-  loadShooterSprites();
-  initLoadingScreen();
   syncUI();
-  syncHomepageVideo(true);
 })();
 </script>
 </body>
