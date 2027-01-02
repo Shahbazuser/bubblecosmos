@@ -261,32 +261,37 @@
   }
   #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  /* Vertical PNG Character placed to the left of the shooter, scaled to screen */
+  /* Vertical Character Video placed to the left of the shooter, scaled to screen */
   #companion-hud {
     position: absolute;
     left: 8px;
     bottom: 8px;
     width: clamp(68px, 20vw, 96px);
-    height: clamp(110px, 24vh, 152px);
-    border-radius: 14px;
+    height: clamp(112px, 25vh, 158px);
+    border-radius: 16px;
     overflow: hidden;
     pointer-events: none;
     z-index: 10;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
+    border: 1px solid rgba(56, 232, 255, 0.55);
+    background: rgba(15, 10, 40, 0.72);
     transform: translateY(0px);
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    filter: drop-shadow(0 0 10px rgba(56, 232, 255, 0.55));
+    box-shadow: 0 0 14px rgba(56, 232, 255, 0.45);
   }
-  #companion-hud img,
-  #companion-hud svg {
+  #companion-video {
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    object-position: center bottom;
+    object-fit: cover;
+    object-position: center top;
     display: block;
   }
+  #companion-fallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  #companion-hud.fallback #companion-video { display: none; }
+  #companion-hud.fallback #companion-fallback { display: block; }
 
   /* SETTINGS */
   .sub-header {
@@ -434,7 +439,10 @@
     </div>
     <div id="canvas-wrap">
       <canvas id="game-canvas"></canvas>
-      <div id="companion-hud"></div>
+      <div id="companion-hud" class="fallback">
+        <video id="companion-video" autoplay loop muted playsinline preload="auto"></video>
+        <div id="companion-fallback"></div>
+      </div>
     </div>
   </section>
 
@@ -518,8 +526,12 @@
     './assets/bgs/bg-10.jpg', './assets/bgs/bg-11.jpg', './assets/bgs/bg-12.jpg',
     './assets/bgs/bg-13.jpg'
   ];
-  const CHARACTER_BASE = './assets/chars/';
-  const CHARACTER_NAMES = ['character-1.png', 'character-2.png', 'character-3.png', 'character-4.png'];
+  const CHARACTER_VIDEOS = [
+    './assets/character-1.mp4',
+    './assets/character-2.mp4',
+    './assets/character-3.mp4',
+    './assets/character-4.mp4'
+  ];
   const BUBBLE_SPRITE_BASE = './assets/bubbles/';
 
   const BUBBLE_COLORS = [
@@ -698,39 +710,25 @@
     probe.src = url;
   }
 
-  function renderLevelCharacterPNG(lvlNum) {
-    const comp = document.getElementById('companion-hud');
-    if (!comp) return;
+  function renderLevelCharacterVideo(lvlNum) {
+    const wrapEl = document.getElementById('companion-hud');
+    const vid = document.getElementById('companion-video');
+    const fallbackEl = document.getElementById('companion-fallback');
+    if (!wrapEl || !vid) return;
 
-    const idx = (lvlNum - 1) % CHARACTER_NAMES.length;
-    const candidates = [
-      `${CHARACTER_BASE}${CHARACTER_NAMES[idx]}`,
-      `${CHARACTER_BASE}char-${idx + 1}.png`,
-      `${CHARACTER_BASE}${idx + 1}.png`,
-      `${CHARACTER_BASE}character-${idx + 1}.PNG`,
-      `${CHARACTER_BASE}char-${idx + 1}.PNG`
-    ];
+    fallbackEl.innerHTML = bikiniCharSVG(lvlNum);
+    const src = CHARACTER_VIDEOS[(lvlNum - 1) % CHARACTER_VIDEOS.length];
 
-    // Show SVG fallback immediately so the HUD slot is never blank while loading
-    comp.innerHTML = bikiniCharSVG(lvlNum);
-
-    let tryIdx = 0;
-    function tryNext() {
-      if (tryIdx >= candidates.length) {
-        console.warn('No character PNG found for level', lvlNum, 'Tried:', candidates);
-        return;
-      }
-      const src = candidates[tryIdx++];
-      const img = new Image();
-      img.alt = `Level ${lvlNum} character`;
-      img.onload = () => {
-        comp.innerHTML = '';
-        comp.appendChild(img);
-      };
-      img.onerror = tryNext;
-      img.src = src;
-    }
-    tryNext();
+    vid.oncanplay = () => {
+      wrapEl.classList.remove('fallback');
+      vid.play().catch(() => {});
+    };
+    vid.onerror = () => {
+      wrapEl.classList.add('fallback');
+    };
+    wrapEl.classList.add('fallback');
+    vid.src = src;
+    vid.load();
   }
 
   let toastTimer = null;
@@ -771,12 +769,17 @@
 
     const homeVidWrap = document.getElementById('homepage-video-wrap');
     const homeVid = document.getElementById('homepage-video');
+    const compVid = document.getElementById('companion-video');
+
     if (id === 'screen-menu') {
       homeVidWrap.classList.add('active');
       homeVid.play().catch(() => {});
+      compVid.pause();
     } else {
       homeVidWrap.classList.remove('active');
       homeVid.pause();
+      if (id === 'screen-game') compVid.play().catch(() => {});
+      else compVid.pause();
     }
 
     if (id !== 'screen-game') stopGameLoop();
@@ -911,7 +914,7 @@
     nextColor = pickColor();
 
     setGameplayBackground(currentLevel);
-    renderLevelCharacterPNG(currentLevel);
+    renderLevelCharacterVideo(currentLevel);
     closeModals();
     showScreen('screen-game');
     resizeCanvas();
