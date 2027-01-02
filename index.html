@@ -227,8 +227,27 @@
     background: radial-gradient(circle at 50% 25%, rgba(56, 232, 255, 0.22), rgba(168, 85, 247, 0.16) 45%, #09061a 100%);
   }
 
+  .loading-topbar {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    min-height: 40px;
+  }
+
+  .btn-skip {
+    border: 1px solid rgba(56, 232, 255, 0.6);
+    background: rgba(15, 10, 40, 0.85);
+    color: var(--neon-cyan);
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .btn-skip:active { transform: scale(0.95); }
+
   .loading-header {
-    margin-top: 12px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -255,7 +274,7 @@
   .loading-stage {
     position: relative;
     width: min(76vw, 310px);
-    height: min(56vh, 430px);
+    height: min(52vh, 410px);
     border-radius: 24px;
     overflow: hidden;
     border: 1.5px solid var(--glass-border);
@@ -481,6 +500,10 @@
 
   <!-- NEXT ROUND LOADING SCREEN -->
   <section id="screen-loading" class="screen">
+    <div class="loading-topbar">
+      <button class="btn-skip" id="btn-skip-loading" type="button">SKIP ⏭️</button>
+    </div>
+
     <div class="loading-header">
       <div class="loading-kicker">Incoming Sector</div>
       <div class="loading-level">LEVEL <span id="loading-level-num">1</span></div>
@@ -845,16 +868,18 @@
      ========================================================= */
   let loadingTimer = null;
   let loadingRaf = null;
+  let pendingLevel = 1;
 
   function clearLoadingTransition() {
     if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
     if (loadingRaf) { cancelAnimationFrame(loadingRaf); loadingRaf = null; }
   }
 
-  function enterLevelWithLoading(lvlNum, durationMs = 2000) {
+  function enterLevelWithLoading(lvlNum, durationMs = 2200) {
     clearLoadingTransition();
     stopGameLoop();
     closeModals();
+    pendingLevel = lvlNum;
 
     const charMeta = LEVEL_CHARACTERS[(lvlNum - 1) % LEVEL_CHARACTERS.length];
     document.getElementById('loading-level-num').textContent = lvlNum;
@@ -894,7 +919,7 @@
     loadingRaf = requestAnimationFrame(stepBar);
 
     loadingTimer = setTimeout(() => {
-      startLevel(lvlNum);
+      startLevel(pendingLevel);
     }, durationMs);
   }
 
@@ -932,7 +957,7 @@
     gridOffsetX = (W - (COLS * R * 2 + R)) / 2 + R;
     topY = R + 8;
     shooterX = W / 2;
-    shooterY = H - 56;
+    shooterY = Math.max(topY + 180, H - 64);
     dangerY = shooterY - 62;
   }
 
@@ -1143,6 +1168,17 @@
     syncUI();
   }
 
+  function roundRectPath(x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
   function drawBubble(x, y, radius, colorIdx, isGem = false) {
     const idx = colorIdx % BUBBLE_COLORS.length;
     const c = BUBBLE_COLORS[idx] || BUBBLE_COLORS[0];
@@ -1193,22 +1229,55 @@
   function drawShooter() {
     ctx.save();
     ctx.translate(shooterX, shooterY);
-    ctx.beginPath(); ctx.arc(0, 14, 28, Math.PI, 0, false);
-    ctx.fillStyle = '#1e293b'; ctx.fill();
-    ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    // Glowing base aura
+    const glow = ctx.createRadialGradient(0, 12, 8, 0, 12, 54);
+    glow.addColorStop(0, 'rgba(56, 232, 255, 0.45)');
+    glow.addColorStop(1, 'rgba(56, 232, 255, 0)');
+    ctx.beginPath();
+    ctx.arc(0, 12, 54, 0, Math.PI * 2);
+    ctx.fillStyle = glow;
+    ctx.fill();
+
+    // Base pedestal
+    ctx.beginPath();
+    ctx.arc(0, 16, 32, Math.PI, 0, false);
+    ctx.closePath();
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#38e8ff';
+    ctx.stroke();
+
+    // Rotating cannon barrel
+    ctx.save();
     ctx.rotate(aimAngle + Math.PI / 2);
+    roundRectPath(-13, -46, 26, 46, 10);
     ctx.fillStyle = '#e2e8f0';
-    ctx.beginPath(); ctx.roundRect(-12, -42, 24, 42, 9); ctx.fill();
-    ctx.strokeStyle = '#38e8ff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#38e8ff';
+    ctx.stroke();
+
+    // Barrel muzzle accent
+    roundRectPath(-8, -48, 16, 10, 4);
+    ctx.fillStyle = '#f472b6';
+    ctx.fill();
+    ctx.restore();
+
     ctx.restore();
 
     if (!activeShot) drawBubble(shooterX, shooterY, R, currentColor, false);
 
+    // Next bubble preview dock
     ctx.save();
-    ctx.fillStyle = 'rgba(15, 10, 40, 0.8)';
-    ctx.strokeStyle = 'rgba(56, 232, 255, 0.55)';
-    ctx.beginPath(); ctx.roundRect(W - 66, H - 62, 54, 52, 14); ctx.fill(); ctx.stroke();
-    drawBubble(W - 39, H - 36, Math.max(12, R * 0.68), nextColor, false);
+    roundRectPath(W - 68, H - 66, 56, 54, 14);
+    ctx.fillStyle = 'rgba(15, 10, 40, 0.88)';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = 'rgba(56, 232, 255, 0.65)';
+    ctx.stroke();
+    drawBubble(W - 40, H - 39, Math.max(12, R * 0.68), nextColor, false);
     ctx.restore();
   }
 
@@ -1333,6 +1402,7 @@
 
   /* Wiring */
   document.getElementById('btn-play').addEventListener('click', () => { enterLevelWithLoading(state.unlockedLevel); });
+  document.getElementById('btn-skip-loading').addEventListener('click', () => { startLevel(pendingLevel); });
   document.getElementById('btn-menu-settings').addEventListener('click', () => showScreen('screen-settings'));
   document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.back)));
 
