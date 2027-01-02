@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0b0820" />
-<title>BubbleCosmos – Pop Bubbles. Collect Gems. Explore the Cosmos.</title>
+<title>BubbleCosmos – 500 Levels</title>
 <style>
   :root {
     --neon-purple: #a855f7;
@@ -13,7 +13,7 @@
     --neon-gold: #fbbf24;
     --danger-red: #ff3b6b;
     --bg-dark: #09061a;
-    --glass: rgba(20, 14, 52, 0.76);
+    --glass: rgba(20, 14, 52, 0.78);
     --glass-border: rgba(56, 232, 255, 0.45);
     --text-main: #f8fafc;
     --text-dim: #cbd5e1;
@@ -46,35 +46,10 @@
     max-width: 480px;
     margin: 0 auto;
     overflow: hidden;
-    background: #09061a;
+    background: radial-gradient(circle at 50% 20%, #241454 0%, #0d0826 55%, #060412 100%);
     box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
   }
 
-  /* Homepage Video Backdrop Layer (only visible on #screen-menu) */
-  #homepage-video-wrap {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    display: none;
-    background: radial-gradient(circle at 50% 25%, #38e8ff44 0%, #a855f744 45%, #0f172a 100%);
-  }
-  #homepage-video-wrap.active { display: block; }
-  #homepage-video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  #homepage-video-wrap::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(9,6,26,0.35) 0%, rgba(9,6,26,0.12) 45%, rgba(9,6,26,0.74) 100%);
-    pointer-events: none;
-  }
-
-  /* Gameplay Background Layer */
   #game-bg {
     position: absolute;
     inset: 0;
@@ -82,7 +57,7 @@
     background-size: cover;
     background-position: center;
     background-image:
-      linear-gradient(180deg, rgba(9,6,26,0.45) 0%, rgba(9,6,26,0.22) 55%, rgba(9,6,26,0.75) 100%),
+      linear-gradient(180deg, rgba(9,6,26,0.45) 0%, rgba(9,6,26,0.22) 55%, rgba(9,6,26,0.78) 100%),
       radial-gradient(circle at 50% 20%, #38e8ff33 0%, #a855f733 50%, #09061a 100%);
   }
 
@@ -93,7 +68,7 @@
     display: none;
     flex-direction: column;
     padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
-    animation: fadeIn 0.25s ease;
+    animation: fadeIn 0.2s ease;
   }
   .screen.active { display: flex; }
 
@@ -150,7 +125,7 @@
     width: 40px;
     height: 40px;
     border-radius: 13px;
-    background: rgba(15, 10, 40, 0.82);
+    background: rgba(15, 10, 40, 0.85);
     border: 1px solid rgba(56, 232, 255, 0.5);
     color: #fff;
     font-size: 18px;
@@ -190,7 +165,6 @@
   }
 
   .piggy-btn {
-    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -202,9 +176,46 @@
     font-weight: 800;
     font-size: 13px;
     cursor: pointer;
-    box-shadow: 0 0 14px rgba(244, 114, 182, 0.4);
   }
-  .piggy-btn:active { transform: scale(0.94); }
+
+  .menu-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 20px;
+    width: 100%;
+  }
+  .menu-hero h1 {
+    margin: 0;
+    font-size: 34px;
+    letter-spacing: 0.6px;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .menu-hero p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+  .level-picker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .level-picker input {
+    width: 92px;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: rgba(9, 6, 26, 0.85);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+  }
 
   .menu-footer {
     width: 100%;
@@ -213,148 +224,9 @@
     gap: 8px;
     margin-bottom: 6px;
   }
-
   .disclaimer-note {
     font-size: 10px;
     color: rgba(248, 250, 252, 0.78);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-  }
-
-  /* FULL-SIZE NEXT ROUND LOADING SCREEN */
-  #screen-loading {
-    padding: 0;
-    overflow: hidden;
-    background: #09061a;
-  }
-
-  .loading-stage {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: radial-gradient(circle at 50% 25%, rgba(56, 232, 255, 0.24), rgba(168, 85, 247, 0.18) 45%, #09061a 100%);
-  }
-  #loading-video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-    display: block;
-  }
-  #loading-fallback {
-    position: absolute;
-    inset: 0;
-    display: none;
-  }
-  .loading-stage.fallback #loading-video { display: none; }
-  .loading-stage.fallback #loading-fallback { display: block; }
-
-  .loading-vignette {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgba(9, 6, 26, 0.78) 0%,
-      rgba(9, 6, 26, 0.12) 38%,
-      rgba(9, 6, 26, 0.22) 66%,
-      rgba(9, 6, 26, 0.88) 100%
-    );
-  }
-
-  .loading-overlay {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    text-align: center;
-    padding: max(16px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
-  }
-
-  .loading-top-row {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .loading-header {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    text-align: left;
-  }
-  .loading-kicker {
-    font-size: 11px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--neon-cyan);
-    font-weight: 800;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-  }
-  .loading-level {
-    font-size: 34px;
-    line-height: 1.05;
-    font-weight: 900;
-    color: #fff;
-    text-shadow: 0 0 22px rgba(56, 232, 255, 0.75);
-  }
-  .loading-char-name {
-    font-size: 14px;
-    color: var(--neon-pink);
-    font-weight: 800;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-  }
-
-  .btn-skip {
-    border: 1px solid rgba(56, 232, 255, 0.75);
-    background: rgba(15, 10, 40, 0.86);
-    color: var(--neon-cyan);
-    font-weight: 800;
-    font-size: 12px;
-    letter-spacing: 0.6px;
-    padding: 8px 14px;
-    border-radius: 999px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .btn-skip:active { transform: scale(0.95); }
-
-  .loading-footer {
-    width: 100%;
-    max-width: 380px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .loading-bar-track {
-    width: 100%;
-    height: 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.16);
-    overflow: hidden;
-    border: 1px solid rgba(56, 232, 255, 0.45);
-  }
-  .loading-bar-fill {
-    width: 0%;
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
-    transition: width 0.08s linear;
-  }
-  .loading-sub {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-main);
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
   }
 
   /* GAMEPLAY */
@@ -367,7 +239,7 @@
     align-items: center;
     justify-content: space-between;
     padding: max(8px, env(safe-area-inset-top)) 10px 8px;
-    background: linear-gradient(180deg, rgba(9, 6, 26, 0.92) 0%, rgba(9, 6, 26, 0.55) 100%);
+    background: linear-gradient(180deg, rgba(9, 6, 26, 0.94) 0%, rgba(9, 6, 26, 0.65) 100%);
     border-bottom: 1px solid rgba(56, 232, 255, 0.35);
     gap: 6px;
   }
@@ -378,10 +250,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 48px;
+    min-width: 52px;
     padding: 4px 6px;
     border-radius: 11px;
-    background: rgba(20, 14, 52, 0.88);
+    background: rgba(20, 14, 52, 0.9);
     border: 1px solid rgba(56, 232, 255, 0.4);
   }
   .hud-label { font-size: 8px; text-transform: uppercase; color: var(--text-dim); }
@@ -392,7 +264,7 @@
 
   .btn-skip-level {
     border: 1px solid rgba(56, 232, 255, 0.65);
-    background: rgba(20, 14, 52, 0.9);
+    background: rgba(20, 14, 52, 0.92);
     color: var(--neon-cyan);
     font-weight: 800;
     font-size: 11px;
@@ -402,7 +274,6 @@
     cursor: pointer;
     flex-shrink: 0;
   }
-  .btn-skip-level:active { transform: scale(0.95); }
 
   #canvas-wrap {
     position: relative;
@@ -459,7 +330,7 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(4, 2, 12, 0.8);
+    background: rgba(4, 2, 12, 0.82);
     backdrop-filter: blur(8px);
   }
   .modal-overlay.active { display: flex; }
@@ -522,10 +393,7 @@
 </head>
 <body>
 <div id="app">
-  <!-- Homepage-only video -->
-  <div id="homepage-video-wrap" class="active">
-    <video id="homepage-video" autoplay loop muted playsinline preload="auto"></video>
-  </div>
+  <div id="game-bg"></div>
   <div id="toast"></div>
 
   <!-- MAIN MENU -->
@@ -539,45 +407,26 @@
       </div>
     </div>
 
+    <div class="glass-card menu-hero">
+      <h1>BubbleCosmos</h1>
+      <p>500 Complete Levels • Gems Milestone Tracking</p>
+      <div class="level-picker">
+        <label for="jump-level" style="font-size:13px;color:var(--text-dim);font-weight:700;">Level (1–500)</label>
+        <input id="jump-level" type="number" min="1" max="500" value="1" />
+      </div>
+    </div>
+
     <div class="menu-footer">
       <button class="btn btn-primary" id="btn-play" style="padding:17px;font-size:21px;">▶️ PLAY</button>
-      <div class="disclaimer-note">Virtual gems are non-transferable in-game currency with no cash value.</div>
-    </div>
-  </section>
-
-  <!-- FULL-SIZE NEXT ROUND LOADING SCREEN -->
-  <section id="screen-loading" class="screen">
-    <div id="loading-stage" class="loading-stage fallback">
-      <video id="loading-video" autoplay loop muted playsinline preload="auto"></video>
-      <div id="loading-fallback"></div>
-    </div>
-    <div class="loading-vignette"></div>
-
-    <div class="loading-overlay">
-      <div class="loading-top-row">
-        <div class="loading-header">
-          <div class="loading-kicker">Incoming Sector</div>
-          <div class="loading-level">LEVEL <span id="loading-level-num">1</span></div>
-          <div class="loading-char-name" id="loading-char-name">Aqua</div>
-        </div>
-        <button class="btn-skip" id="btn-skip-loading" type="button">SKIP ⏭️</button>
-      </div>
-
-      <div class="loading-footer">
-        <div class="loading-bar-track">
-          <div class="loading-bar-fill" id="loading-bar-fill"></div>
-        </div>
-        <div class="loading-sub" id="loading-sub">Syncing bubble grid...</div>
-      </div>
+      <div class="disclaimer-note">Gems track in-game/activity milestones; payout terms apply per platform rules.</div>
     </div>
   </section>
 
   <!-- GAMEPLAY -->
   <section id="screen-game" class="screen">
-    <div id="game-bg"></div>
     <div class="game-hud">
       <div class="hud-group">
-        <div class="hud-badge"><span class="hud-label">Level</span><span class="hud-val cyan" id="hud-level">1</span></div>
+        <div class="hud-badge"><span class="hud-label">Level</span><span class="hud-val cyan" id="hud-level">1/500</span></div>
         <div class="hud-badge"><span class="hud-label">Gems</span><span class="hud-val gold" id="hud-gems">0</span></div>
         <div class="hud-badge"><span class="hud-label">Left</span><span class="hud-val" id="hud-left">0</span></div>
         <div class="hud-badge"><span class="hud-label">Drop</span><span class="hud-val" id="hud-timer">20s</span></div>
@@ -597,7 +446,7 @@
     <div class="sub-header">
       <button class="btn-icon" data-back="screen-menu">⬅️</button>
       <h2>Settings</h2>
-      <div style="width:44px"></div>
+      <div style="width:40px"></div>
     </div>
     <div class="glass-card setting-row">
       <div>
@@ -615,7 +464,7 @@
     </div>
   </section>
 
-  <!-- PIGGY BANK / 5-AD REWARD MODAL -->
+  <!-- PIGGY BANK -->
   <div class="modal-overlay" id="modal-piggy">
     <div class="glass-card modal-box">
       <h2 style="color:var(--neon-pink)">🐷 Cosmic Piggy Bank</h2>
@@ -663,8 +512,7 @@
 (() => {
   'use strict';
 
-  // GitHub Pages asset paths
-  const HOMEPAGE_VIDEO_URL = './assets/homepage.mp4';
+  const TOTAL_LEVELS = 500;
   const BG_IMAGES = [
     './assets/bgs/bg-1.jpg',  './assets/bgs/bg-2.jpg',  './assets/bgs/bg-3.jpg',
     './assets/bgs/bg-4.jpg',  './assets/bgs/bg-5.jpg',  './assets/bgs/bg-6.jpg',
@@ -672,46 +520,30 @@
     './assets/bgs/bg-10.jpg', './assets/bgs/bg-11.jpg', './assets/bgs/bg-12.jpg',
     './assets/bgs/bg-13.jpg'
   ];
-  const CHARACTER_VIDEOS = [
-    './assets/character-1.mp4',
-    './assets/character-2.mp4',
-    './assets/character-3.mp4',
-    './assets/character-4.mp4'
-  ];
-  const BUBBLE_SPRITE_BASE = './assets/bubbles/';
 
   const BUBBLE_COLORS = [
-    { id: 0, sprite: 'bubble-cyan.png',   hex: '#38e8ff', light: '#a5f3fc', dark: '#0891b2' },
-    { id: 1, sprite: 'bubble-pink.png',   hex: '#f472b6', light: '#fbcfe8', dark: '#db2777' },
-    { id: 2, sprite: 'bubble-purple.png', hex: '#a855f7', light: '#e9d5ff', dark: '#7e22ce' },
-    { id: 3, sprite: 'bubble-golden.png', hex: '#fbbf24', light: '#fef08a', dark: '#b45309' },
-    { id: 4, sprite: 'bubble-green.png',  hex: '#4ade80', light: '#bbf7d0', dark: '#15803d' },
-    { id: 5, sprite: 'bubble-blue.png',   hex: '#3b82f6', light: '#bfdbfe', dark: '#1d4ed8' }
+    { id: 0, sprite: './assets/balls/cyan-ball.png',   hex: '#38e8ff', light: '#a5f3fc', dark: '#0891b2' },
+    { id: 1, sprite: './assets/balls/pink-ball.png',   hex: '#f472b6', light: '#fbcfe8', dark: '#db2777' },
+    { id: 2, sprite: './assets/balls/purple-ball.png', hex: '#a855f7', light: '#e9d5ff', dark: '#7e22ce' },
+    { id: 3, sprite: './assets/balls/golden-ball.png', hex: '#fbbf24', light: '#fef08a', dark: '#b45309' },
+    { id: 4, sprite: './assets/balls/green-ball.png',  hex: '#4ade80', light: '#bbf7d0', dark: '#15803d' },
+    { id: 5, sprite: './assets/balls/blue-ball.png',   hex: '#3b82f6', light: '#bfdbfe', dark: '#1d4ed8' }
   ];
 
-  const bubbleSprites = BUBBLE_COLORS.map((c) => {
+  function loadSprite(src) {
     const img = new Image();
     img.ready = false;
     img.onload = () => { img.ready = true; };
     img.onerror = () => { img.ready = false; };
-    img.src = `${BUBBLE_SPRITE_BASE}${c.sprite}`;
+    img.src = src;
     return img;
-  });
+  }
 
-  const LEVEL_CHARACTERS = [
-    { name: 'Aqua',      hair: '#38e8ff', bikini: '#38e8ff', trim: '#f8fafc' },
-    { name: 'Sakura',    hair: '#f472b6', bikini: '#f472b6', trim: '#fbbf24' },
-    { name: 'Violet',    hair: '#c084fc', bikini: '#a855f7', trim: '#38e8ff' },
-    { name: 'Solaris',   hair: '#fbbf24', bikini: '#f59e0b', trim: '#fef08a' },
-    { name: 'Mint',      hair: '#34d399', bikini: '#10b981', trim: '#e0f2fe' },
-    { name: 'Coral',     hair: '#fb7185', bikini: '#e11d48', trim: '#fde047' },
-    { name: 'Cobalt',    hair: '#60a5fa', bikini: '#2563eb', trim: '#f472b6' },
-    { name: 'Starlight', hair: '#e879f9', bikini: '#9333ea', trim: '#67e8f9' },
-    { name: 'Amber',     hair: '#fdba74', bikini: '#ea580c', trim: '#38e8ff' },
-    { name: 'Nebula',    hair: '#a5f3fc', bikini: '#ec4899', trim: '#a855f7' }
-  ];
+  const bubbleSprites = BUBBLE_COLORS.map(c => loadSprite(c.sprite));
+  const shooterSprite = loadSprite('./assets/shooter.png');
+  const shooterBaseSprite = loadSprite('./assets/shooterbase.png');
 
-  const LEVELS = [
+  const BASE_LEVELS = [
     { colors: 3, gemCount: 5, rows: ['00112200','0112200','11220011','2200112'] },
     { colors: 3, gemCount: 5, rows: ['01201201','1201201','20120120','0011220','..0120..'] },
     { colors: 4, gemCount: 4, rows: ['00112233','1122330','22330011','3300112','01230123'] },
@@ -724,12 +556,51 @@
     { colors: 6, gemCount: 1, rows: ['05142305','5142305','14230514','4230514','23051423','3051423','01234501'] }
   ];
 
+  // Deterministic PRNG so all 500 levels are complete and consistent
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function buildLevel(lvlNum) {
+    const clamped = Math.max(1, Math.min(TOTAL_LEVELS, lvlNum));
+    if (clamped <= BASE_LEVELS.length) return BASE_LEVELS[clamped - 1];
+
+    const rng = mulberry32(clamped * 7919);
+    const colors = clamped < 25 ? 3 : clamped < 90 ? 4 : clamped < 220 ? 5 : 6;
+    const rowCount = Math.min(8, 4 + Math.floor((clamped % 50) / 12));
+    const gemCount = Math.max(1, 5 - Math.floor(clamped / 120));
+    const rows = [];
+
+    for (let r = 0; r < rowCount; r++) {
+      const len = (r % 2 === 0) ? 8 : 7;
+      let line = '';
+      for (let c = 0; c < len; c++) {
+        const holeChance = (r > 1 && rng() < 0.14) ? true : false;
+        if (holeChance) {
+          line += '.';
+        } else {
+          const shift = Math.floor(clamped / 10) + r;
+          const colorIdx = (c + shift + Math.floor(rng() * colors)) % colors;
+          line += String(colorIdx);
+        }
+      }
+      rows.push(line);
+    }
+    return { colors, gemCount, rows };
+  }
+
   const PIGGY_SCHEDULE = [10, 10, 8, 8];
   function getPiggyReward(cycleIndex) {
     return cycleIndex < PIGGY_SCHEDULE.length ? PIGGY_SCHEDULE[cycleIndex] : 5;
   }
 
-  const SAVE_KEY = 'bubblecosmos_v2_save';
+  const SAVE_KEY = 'bubblecosmos_v3_save';
   const defaultState = {
     unlockedLevel: 1,
     gems: 0,
@@ -741,7 +612,9 @@
   let state = loadState();
   function loadState() {
     try {
-      return { ...defaultState, ...(JSON.parse(localStorage.getItem(SAVE_KEY)) || {}) };
+      const parsed = { ...defaultState, ...(JSON.parse(localStorage.getItem(SAVE_KEY)) || {}) };
+      parsed.unlockedLevel = Math.max(1, Math.min(TOTAL_LEVELS, parsed.unlockedLevel || 1));
+      return parsed;
     } catch { return { ...defaultState }; }
   }
   function saveState() {
@@ -772,7 +645,7 @@
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
         gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.032, audioCtx.currentTime + 0.35);
+        gain.gain.linearRampToValueAtTime(0.03, audioCtx.currentTime + 0.35);
         gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.65);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -814,44 +687,13 @@
     fail:   () => playTone(270, 75, 0.4, 'sawtooth', 0.12)
   };
 
-  function bikiniCharSVG(lvlNum) {
-    const c = LEVEL_CHARACTERS[(lvlNum - 1) % LEVEL_CHARACTERS.length];
-    return `
-      <svg viewBox="0 0 90 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="45" cy="24" rx="18" ry="20" fill="${c.hair}"/>
-        <circle cx="45" cy="28" r="14" fill="#ffe4d6"/>
-        <path d="M31 24 Q45 12 59 24 Q52 20 45 25 Q38 20 31 24Z" fill="${c.hair}"/>
-        <circle cx="40" cy="29" r="2.2" fill="#1e1b4b"/>
-        <circle cx="50" cy="29" r="2.2" fill="#1e1b4b"/>
-        <path d="M42 35 Q45 38 48 35" fill="none" stroke="#be123c" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M31 44 Q45 48 59 44 L55 76 L35 76 Z" fill="#ffe4d6"/>
-        <circle cx="38" cy="54" r="6.5" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.5"/>
-        <circle cx="52" cy="54" r="6.5" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.5"/>
-        <path d="M34 72 Q45 78 56 72 L52 84 L38 84 Z" fill="${c.bikini}" stroke="${c.trim}" stroke-width="1.4"/>
-        <rect x="35" y="83" width="8.5" height="42" rx="4" fill="#ffe4d6"/>
-        <rect x="46.5" y="83" width="8.5" height="42" rx="4" fill="#ffe4d6"/>
-      </svg>
-    `;
-  }
-
-  function initHomepageVideo() {
-    const vid = document.getElementById('homepage-video');
-    if (!vid || !HOMEPAGE_VIDEO_URL) return;
-    vid.src = HOMEPAGE_VIDEO_URL;
-    vid.play().catch(() => {});
-  }
-
   function setGameplayBackground(lvlNum) {
     const bgEl = document.getElementById('game-bg');
     const url = BG_IMAGES[(lvlNum - 1) % BG_IMAGES.length];
     const probe = new Image();
     probe.onload = () => {
       bgEl.style.backgroundImage =
-        `linear-gradient(180deg, rgba(9,6,26,0.45) 0%, rgba(9,6,26,0.22) 55%, rgba(9,6,26,0.75) 100%), url("${url}")`;
-    };
-    probe.onerror = () => {
-      bgEl.style.backgroundImage =
-        `linear-gradient(180deg, rgba(9,6,26,0.52) 0%, rgba(9,6,26,0.28) 55%, rgba(9,6,26,0.82) 100%), url("./assets/homepage.jpg")`;
+        `linear-gradient(180deg, rgba(9,6,26,0.45) 0%, rgba(9,6,26,0.22) 55%, rgba(9,6,26,0.78) 100%), url("${url}")`;
     };
     probe.src = url;
   }
@@ -868,6 +710,7 @@
   function syncUI() {
     document.getElementById('menu-gems').textContent = state.gems;
     document.getElementById('piggy-count').textContent = `${state.piggyAdsWatched}/5`;
+    document.getElementById('jump-level').value = state.unlockedLevel;
     document.getElementById('btn-menu-sound').textContent = state.sound ? '🔊' : '🔇';
     document.getElementById('toggle-sound').classList.toggle('on', state.sound);
     renderPiggyModal();
@@ -891,88 +734,12 @@
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
-
-    const homeVidWrap = document.getElementById('homepage-video-wrap');
-    const homeVid = document.getElementById('homepage-video');
-    const loadVid = document.getElementById('loading-video');
-
-    if (id === 'screen-menu') {
-      homeVidWrap.classList.add('active');
-      homeVid.play().catch(() => {});
-      loadVid.pause();
-    } else {
-      homeVidWrap.classList.remove('active');
-      homeVid.pause();
-      if (id === 'screen-loading') loadVid.play().catch(() => {});
-      else loadVid.pause();
-    }
-
     if (id !== 'screen-game') stopGameLoop();
     syncUI();
   }
 
   function closeModals() {
     document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
-  }
-
-  /* =========================================================
-     NEXT ROUND LOADING TRANSITION
-     ========================================================= */
-  let loadingTimer = null;
-  let loadingRaf = null;
-  let pendingLevel = 1;
-
-  function clearLoadingTransition() {
-    if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
-    if (loadingRaf) { cancelAnimationFrame(loadingRaf); loadingRaf = null; }
-  }
-
-  function enterLevelWithLoading(lvlNum, durationMs = 2400) {
-    clearLoadingTransition();
-    stopGameLoop();
-    closeModals();
-    pendingLevel = lvlNum;
-
-    const charMeta = LEVEL_CHARACTERS[(lvlNum - 1) % LEVEL_CHARACTERS.length];
-    document.getElementById('loading-level-num').textContent = lvlNum;
-    document.getElementById('loading-char-name').textContent = charMeta.name;
-    document.getElementById('loading-sub').textContent = `Preparing Sector ${lvlNum}...`;
-
-    const stage = document.getElementById('loading-stage');
-    const vid = document.getElementById('loading-video');
-    const fallback = document.getElementById('loading-fallback');
-    fallback.innerHTML = bikiniCharSVG(lvlNum);
-    stage.classList.add('fallback');
-
-    const src = CHARACTER_VIDEOS[(lvlNum - 1) % CHARACTER_VIDEOS.length];
-    vid.oncanplay = () => {
-      stage.classList.remove('fallback');
-      vid.play().catch(() => {});
-    };
-    vid.onerror = () => {
-      stage.classList.add('fallback');
-    };
-    vid.src = src;
-    vid.load();
-
-    showScreen('screen-loading');
-
-    const bar = document.getElementById('loading-bar-fill');
-    const start = performance.now();
-    bar.style.width = '0%';
-
-    function stepBar(now) {
-      const pct = Math.min(100, ((now - start) / durationMs) * 100);
-      bar.style.width = `${pct}%`;
-      if (pct < 100 && document.getElementById('screen-loading').classList.contains('active')) {
-        loadingRaf = requestAnimationFrame(stepBar);
-      }
-    }
-    loadingRaf = requestAnimationFrame(stepBar);
-
-    loadingTimer = setTimeout(() => {
-      startLevel(pendingLevel);
-    }, durationMs);
   }
 
   /* =========================================================
@@ -986,7 +753,7 @@
   const ROW_H_FACTOR = 0.866;
   const DESCENT_INTERVAL = 20;
   const BUBBLE_SPEED = 14;
-  const SPRITE_SCALE = 1.08;
+  const SPRITE_SCALE = 1.06;
 
   let W = 360, H = 560, R = 21, gridOffsetX = 0, topY = 14, dangerY = 420;
   let shooterX = 180, shooterY = 500;
@@ -1007,10 +774,10 @@
 
     R = Math.floor(Math.min(W / (COLS * 2 + 1), 24));
     gridOffsetX = (W - (COLS * R * 2 + R)) / 2 + R;
-    topY = R + 8;
+    topY = R + 10;
     shooterX = W / 2;
-    shooterY = Math.max(topY + 180, H - 64);
-    dangerY = shooterY - 62;
+    shooterY = Math.max(topY + 180, H - 72);
+    dangerY = shooterY - 64;
   }
 
   function rowCols(r) { return (r % 2 === 0) ? COLS : COLS - 1; }
@@ -1044,9 +811,8 @@
   }
 
   function startLevel(lvlNum) {
-    clearLoadingTransition();
-    currentLevel = lvlNum;
-    const data = LEVELS[lvlNum - 1];
+    currentLevel = Math.max(1, Math.min(TOTAL_LEVELS, lvlNum));
+    const data = buildLevel(currentLevel);
     grid = []; particles = []; floatingTexts = []; activeShot = null;
     pendingGems = 0; descentRows = 0; descentTimer = DESCENT_INTERVAL;
     isPaused = false; isGameOver = false; isAiming = false; aimAngle = -Math.PI / 2;
@@ -1090,7 +856,7 @@
   }
 
   function updateHUD() {
-    document.getElementById('hud-level').textContent = currentLevel;
+    document.getElementById('hud-level').textContent = `${currentLevel}/${TOTAL_LEVELS}`;
     document.getElementById('hud-gems').textContent = state.gems + (pendingGems > 0 ? `+${pendingGems}` : '');
     document.getElementById('hud-left').textContent = countBubbles();
     const secs = Math.ceil(Math.max(0, descentTimer));
@@ -1203,11 +969,11 @@
   function handleWin() {
     isGameOver = true; stopGameLoop(); sfx.win();
     state.gems += pendingGems;
-    if (currentLevel >= state.unlockedLevel && currentLevel < LEVELS.length) state.unlockedLevel = currentLevel + 1;
+    if (currentLevel >= state.unlockedLevel && currentLevel < TOTAL_LEVELS) state.unlockedLevel = currentLevel + 1;
     saveState();
     document.getElementById('win-gems-earned').textContent = `+${pendingGems} 💎`;
     document.getElementById('win-gems-total').textContent = `${state.gems} 💎`;
-    document.getElementById('btn-next-level').style.display = currentLevel < LEVELS.length ? 'inline-flex' : 'none';
+    document.getElementById('btn-next-level').style.display = currentLevel < TOTAL_LEVELS ? 'inline-flex' : 'none';
     document.getElementById('modal-win').classList.add('active');
     syncUI();
   }
@@ -1238,22 +1004,16 @@
 
     ctx.save();
     if (sprite && sprite.ready) {
-      const targetSize = radius * 2 * SPRITE_SCALE;
-      const natW = sprite.naturalWidth || targetSize;
-      const natH = sprite.naturalHeight || targetSize;
-      const aspect = natW / natH;
-      let drawW = targetSize, drawH = targetSize;
-      if (aspect > 1) drawH = targetSize / aspect;
-      else if (aspect < 1) drawW = targetSize * aspect;
-      ctx.drawImage(sprite, x - drawW / 2, y - drawH / 2, drawW, drawH);
+      const size = radius * 2 * SPRITE_SCALE;
+      ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
     } else {
       const g = ctx.createRadialGradient(x - radius*0.32, y - radius*0.32, radius*0.1, x, y, radius);
       g.addColorStop(0, c.light); g.addColorStop(0.55, c.hex); g.addColorStop(1, c.dark);
       ctx.beginPath(); ctx.arc(x, y, radius - 1, 0, Math.PI * 2);
       ctx.fillStyle = g; ctx.fill();
-      ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.stroke();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.stroke();
       ctx.beginPath(); ctx.ellipse(x - radius*0.3, y - radius*0.32, radius*0.28, radius*0.16, -0.55, 0, Math.PI*2);
-      ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
     }
 
     if (isGem) {
@@ -1282,47 +1042,62 @@
     ctx.save();
     ctx.translate(shooterX, shooterY);
 
-    const glow = ctx.createRadialGradient(0, 12, 8, 0, 12, 54);
-    glow.addColorStop(0, 'rgba(56, 232, 255, 0.45)');
+    // Base glow & pedestal
+    const glow = ctx.createRadialGradient(0, 14, 10, 0, 14, 68);
+    glow.addColorStop(0, 'rgba(56, 232, 255, 0.52)');
     glow.addColorStop(1, 'rgba(56, 232, 255, 0)');
     ctx.beginPath();
-    ctx.arc(0, 12, 54, 0, Math.PI * 2);
+    ctx.arc(0, 14, 68, 0, Math.PI * 2);
     ctx.fillStyle = glow;
     ctx.fill();
 
-    ctx.beginPath();
-    ctx.arc(0, 16, 32, Math.PI, 0, false);
-    ctx.closePath();
-    ctx.fillStyle = '#0f172a';
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#38e8ff';
-    ctx.stroke();
+    if (shooterBaseSprite && shooterBaseSprite.ready) {
+      ctx.drawImage(shooterBaseSprite, -58, -16, 116, 76);
+    } else {
+      roundRectPath(-54, 10, 108, 44, 22);
+      ctx.fillStyle = '#141b3a';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#38e8ff';
+      ctx.stroke();
 
+      ctx.beginPath();
+      ctx.arc(0, 18, 34, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Rotating cannon / shooter
     ctx.save();
     ctx.rotate(aimAngle + Math.PI / 2);
-    roundRectPath(-13, -46, 26, 46, 10);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#38e8ff';
-    ctx.stroke();
+    if (shooterSprite && shooterSprite.ready) {
+      ctx.drawImage(shooterSprite, -30, -64, 60, 74);
+    } else {
+      roundRectPath(-14, -52, 28, 52, 11);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = '#38e8ff';
+      ctx.stroke();
 
-    roundRectPath(-8, -48, 16, 10, 4);
-    ctx.fillStyle = '#f472b6';
-    ctx.fill();
+      roundRectPath(-9, -56, 18, 12, 5);
+      ctx.fillStyle = '#f472b6';
+      ctx.fill();
+    }
     ctx.restore();
-
     ctx.restore();
 
     if (!activeShot) drawBubble(shooterX, shooterY, R, currentColor, false);
 
+    // Next bubble dock
     ctx.save();
     roundRectPath(W - 68, H - 66, 56, 54, 14);
-    ctx.fillStyle = 'rgba(15, 10, 40, 0.88)';
+    ctx.fillStyle = 'rgba(15, 10, 40, 0.9)';
     ctx.fill();
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = 'rgba(56, 232, 255, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(56, 232, 255, 0.7)';
     ctx.stroke();
     drawBubble(W - 40, H - 39, Math.max(12, R * 0.68), nextColor, false);
     ctx.restore();
@@ -1448,16 +1223,21 @@
   }
 
   /* Wiring */
-  document.getElementById('btn-play').addEventListener('click', () => { enterLevelWithLoading(state.unlockedLevel); });
-  document.getElementById('btn-skip-loading').addEventListener('click', () => { startLevel(pendingLevel); });
+  document.getElementById('btn-play').addEventListener('click', () => {
+    const picked = parseInt(document.getElementById('jump-level').value, 10);
+    const target = Number.isFinite(picked) ? Math.max(1, Math.min(TOTAL_LEVELS, picked)) : state.unlockedLevel;
+    startLevel(target);
+  });
+
   document.getElementById('btn-skip-level').addEventListener('click', () => {
-    const nextLvl = (currentLevel % LEVELS.length) + 1;
+    const nextLvl = (currentLevel % TOTAL_LEVELS) + 1;
     if (nextLvl > state.unlockedLevel) {
       state.unlockedLevel = nextLvl;
       saveState();
     }
-    enterLevelWithLoading(nextLvl);
+    startLevel(nextLvl);
   });
+
   document.getElementById('btn-menu-settings').addEventListener('click', () => showScreen('screen-settings'));
   document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.back)));
 
@@ -1469,7 +1249,6 @@
   document.getElementById('btn-menu-sound').addEventListener('click', toggleSound);
   document.getElementById('toggle-sound').addEventListener('click', toggleSound);
 
-  // Piggy Bank 5-Ad Flow
   document.getElementById('btn-piggy').addEventListener('click', () => {
     renderPiggyModal();
     document.getElementById('modal-piggy').classList.add('active');
@@ -1506,14 +1285,13 @@
   document.getElementById('btn-resume').addEventListener('click', () => {
     isPaused = false; lastFrameTime = performance.now(); closeModals();
   });
-  document.getElementById('btn-restart-pause').addEventListener('click', () => enterLevelWithLoading(currentLevel, 1200));
+  document.getElementById('btn-restart-pause').addEventListener('click', () => startLevel(currentLevel));
   document.getElementById('btn-pause-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
-  document.getElementById('btn-next-level').addEventListener('click', () => enterLevelWithLoading(Math.min(LEVELS.length, currentLevel + 1)));
+  document.getElementById('btn-next-level').addEventListener('click', () => startLevel(Math.min(TOTAL_LEVELS, currentLevel + 1)));
   document.getElementById('btn-win-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
-  document.getElementById('btn-retry-level').addEventListener('click', () => enterLevelWithLoading(currentLevel, 1200));
+  document.getElementById('btn-retry-level').addEventListener('click', () => startLevel(currentLevel));
   document.getElementById('btn-fail-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
 
-  initHomepageVideo();
   syncUI();
 })();
 </script>
