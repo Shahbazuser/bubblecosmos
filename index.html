@@ -50,16 +50,26 @@
     box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
   }
 
-  /* Homepage Artwork Layer */
-  #homepage-art {
+  /* Homepage Video Backdrop Layer */
+  #homepage-video-wrap {
     position: absolute;
     inset: 0;
     z-index: 0;
-    background-size: cover;
-    background-position: center;
-    background-image:
-      linear-gradient(180deg, rgba(9,6,26,0.35) 0%, rgba(9,6,26,0.12) 45%, rgba(9,6,26,0.72) 100%),
-      radial-gradient(circle at 50% 25%, #38e8ff44 0%, #a855f744 45%, #0f172a 100%);
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 25%, #38e8ff44 0%, #a855f744 45%, #0f172a 100%);
+  }
+  #homepage-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  #homepage-video-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(9,6,26,0.35) 0%, rgba(9,6,26,0.12) 45%, rgba(9,6,26,0.74) 100%);
+    pointer-events: none;
   }
 
   .screen {
@@ -237,25 +247,37 @@
   }
   #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  /* Small Bikini Anime Character in bottom-left, rising up from danger line */
+  /* Vertical Character Video placed to the left of the shooter, scaled to screen */
   #companion-hud {
     position: absolute;
-    left: 6px;
-    bottom: 6px;
-    width: 64px;
-    height: 92px;
+    left: 10px;
+    bottom: 8px;
+    width: clamp(64px, 19vw, 92px);
+    height: clamp(104px, 23vh, 148px);
+    border-radius: 16px;
+    overflow: hidden;
     pointer-events: none;
     z-index: 4;
+    border: 1px solid rgba(56, 232, 255, 0.55);
+    background: rgba(15, 10, 40, 0.72);
     transform: translateY(0px);
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    filter: drop-shadow(0 0 10px rgba(56, 232, 255, 0.55));
+    box-shadow: 0 0 14px rgba(56, 232, 255, 0.45);
   }
-  #companion-hud img {
+  #companion-video {
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    border-radius: 12px;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
   }
+  #companion-fallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  #companion-hud.fallback #companion-video { display: none; }
+  #companion-hud.fallback #companion-fallback { display: block; }
 
   /* SETTINGS */
   .sub-header {
@@ -366,7 +388,9 @@
 </head>
 <body>
 <div id="app">
-  <div id="homepage-art"></div>
+  <div id="homepage-video-wrap">
+    <video id="homepage-video" autoplay loop muted playsinline preload="auto"></video>
+  </div>
   <div id="toast"></div>
 
   <!-- MAIN MENU -->
@@ -399,7 +423,10 @@
     </div>
     <div id="canvas-wrap">
       <canvas id="game-canvas"></canvas>
-      <div id="companion-hud"></div>
+      <div id="companion-hud" class="fallback">
+        <video id="companion-video" autoplay loop muted playsinline preload="auto"></video>
+        <div id="companion-fallback"></div>
+      </div>
     </div>
   </section>
 
@@ -475,8 +502,13 @@
   'use strict';
 
   // GitHub Pages asset paths
-  const HOMEPAGE_IMAGE_URL = './assets/homepage.jpg';
-  const CHARACTER_IMAGE_BASE = './assets/chars/char-'; // expects char-1.jpg .. char-10.jpg
+  const HOMEPAGE_VIDEO_URL = './assets/homepage.mp4';
+  const CHARACTER_VIDEOS = [
+    './assets/character-1.mp4',
+    './assets/character-2.mp4',
+    './assets/character-3.mp4',
+    './assets/character-4.mp4'
+  ];
   const BUBBLE_SPRITE_BASE = './assets/bubbles/';
 
   const BUBBLE_COLORS = [
@@ -488,7 +520,6 @@
     { id: 5, sprite: 'bubble-blue.png',   hex: '#3b82f6', light: '#bfdbfe', dark: '#1d4ed8' }
   ];
 
-  // Preload custom bubble sprites with automatic canvas fallback
   const bubbleSprites = BUBBLE_COLORS.map((c) => {
     const img = new Image();
     img.ready = false;
@@ -498,7 +529,6 @@
     return img;
   });
 
-  // Distinct sci-fi bikini anime character palette fallback per level (1..10)
   const LEVEL_CHARACTERS = [
     { name: 'Aqua',      hair: '#38e8ff', bikini: '#38e8ff', trim: '#f8fafc' },
     { name: 'Sakura',    hair: '#f472b6', bikini: '#f472b6', trim: '#fbbf24' },
@@ -525,7 +555,6 @@
     { colors: 6, gemCount: 1, rows: ['05142305','5142305','14230514','4230514','23051423','3051423','01234501'] }
   ];
 
-  // Piggy Bank reward schedule: 10 x2, 8 x2, then fixed 5
   const PIGGY_SCHEDULE = [10, 10, 8, 8];
   function getPiggyReward(cycleIndex) {
     return cycleIndex < PIGGY_SCHEDULE.length ? PIGGY_SCHEDULE[cycleIndex] : 5;
@@ -616,7 +645,6 @@
     fail:   () => playTone(270, 75, 0.4, 'sawtooth', 0.12)
   };
 
-  /* Bikini Anime Character SVG Fallback */
   function bikiniCharSVG(lvlNum) {
     const c = LEVEL_CHARACTERS[(lvlNum - 1) % LEVEL_CHARACTERS.length];
     return `
@@ -637,18 +665,30 @@
     `;
   }
 
-  function renderLevelCharacter(lvlNum) {
-    const comp = document.getElementById('companion-hud');
-    const img = new Image();
-    img.alt = `Level ${lvlNum} character`;
-    img.onload = () => {
-      comp.innerHTML = '';
-      comp.appendChild(img);
+  function initHomepageVideo() {
+    const vid = document.getElementById('homepage-video');
+    if (!vid || !HOMEPAGE_VIDEO_URL) return;
+    vid.src = HOMEPAGE_VIDEO_URL;
+    vid.play().catch(() => {});
+  }
+
+  function renderLevelCharacterVideo(lvlNum) {
+    const wrapEl = document.getElementById('companion-hud');
+    const vid = document.getElementById('companion-video');
+    const fallbackEl = document.getElementById('companion-fallback');
+    fallbackEl.innerHTML = bikiniCharSVG(lvlNum);
+
+    const src = CHARACTER_VIDEOS[(lvlNum - 1) % CHARACTER_VIDEOS.length];
+    vid.oncanplay = () => {
+      wrapEl.classList.remove('fallback');
+      vid.play().catch(() => {});
     };
-    img.onerror = () => {
-      comp.innerHTML = bikiniCharSVG(lvlNum);
+    vid.onerror = () => {
+      wrapEl.classList.add('fallback');
     };
-    img.src = `${CHARACTER_IMAGE_BASE}${lvlNum}.jpg`;
+    wrapEl.classList.add('fallback');
+    vid.src = src;
+    vid.load();
   }
 
   let toastTimer = null;
@@ -661,10 +701,6 @@
   }
 
   function syncUI() {
-    if (HOMEPAGE_IMAGE_URL) {
-      document.getElementById('homepage-art').style.backgroundImage =
-        `linear-gradient(180deg, rgba(9,6,26,0.22) 0%, rgba(9,6,26,0.08) 50%, rgba(9,6,26,0.72) 100%), url("${HOMEPAGE_IMAGE_URL}")`;
-    }
     document.getElementById('menu-gems').textContent = state.gems;
     document.getElementById('piggy-count').textContent = `${state.piggyAdsWatched}/5`;
     document.getElementById('btn-menu-sound').textContent = state.sound ? '🔊' : '🔇';
@@ -690,7 +726,11 @@
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
-    if (id !== 'screen-game') stopGameLoop();
+    if (id === 'screen-menu') {
+      document.getElementById('homepage-video').play().catch(() => {});
+    } else if (id !== 'screen-game') {
+      stopGameLoop();
+    }
     syncUI();
   }
 
@@ -709,6 +749,7 @@
   const ROW_H_FACTOR = 0.866;
   const DESCENT_INTERVAL = 20;
   const BUBBLE_SPEED = 14;
+  const SPRITE_SCALE = 1.08;
 
   let W = 360, H = 560, R = 21, gridOffsetX = 0, topY = 14, dangerY = 420;
   let shooterX = 180, shooterY = 500;
@@ -730,7 +771,9 @@
     R = Math.floor(Math.min(W / (COLS * 2 + 1), 24));
     gridOffsetX = (W - (COLS * R * 2 + R)) / 2 + R;
     topY = R + 8;
-    shooterX = W / 2;
+    // Offset shooter slightly right of the left-side character video on narrow screens
+    const compWidth = document.getElementById('companion-hud').offsetWidth || 72;
+    shooterX = Math.max(W * 0.56, Math.min(W - 88, compWidth + 96));
     shooterY = H - 56;
     dangerY = shooterY - 62;
     updateCompanionPosition();
@@ -740,10 +783,10 @@
     const comp = document.getElementById('companion-hud');
     const bottomBubbleY = getLowestBubbleBottomY();
     if (bottomBubbleY > dangerY - 90) {
-      const lift = Math.min(110, (bottomBubbleY - (dangerY - 90)) * 1.1);
-      comp.style.transform = `translateY(-${lift}px) scale(0.92)`;
+      const lift = Math.min(96, (bottomBubbleY - (dangerY - 90)) * 0.95);
+      comp.style.transform = `translateY(-${lift}px) scale(0.94)`;
     } else {
-      comp.style.transform = 'translateY(0px) scale(0.88)';
+      comp.style.transform = 'translateY(0px) scale(1)';
     }
   }
 
@@ -819,7 +862,7 @@
     currentColor = pickColor();
     nextColor = pickColor();
 
-    renderLevelCharacter(currentLevel);
+    renderLevelCharacterVideo(currentLevel);
     closeModals();
     showScreen('screen-game');
     resizeCanvas();
@@ -974,8 +1017,14 @@
 
     ctx.save();
     if (sprite && sprite.ready) {
-      const size = radius * 2;
-      ctx.drawImage(sprite, x - radius, y - radius, size, size);
+      const targetSize = radius * 2 * SPRITE_SCALE;
+      const natW = sprite.naturalWidth || targetSize;
+      const natH = sprite.naturalHeight || targetSize;
+      const aspect = natW / natH;
+      let drawW = targetSize, drawH = targetSize;
+      if (aspect > 1) drawH = targetSize / aspect;
+      else if (aspect < 1) drawW = targetSize * aspect;
+      ctx.drawImage(sprite, x - drawW / 2, y - drawH / 2, drawW, drawH);
     } else {
       const g = ctx.createRadialGradient(x - radius*0.32, y - radius*0.32, radius*0.1, x, y, radius);
       g.addColorStop(0, c.light); g.addColorStop(0.55, c.hex); g.addColorStop(1, c.dark);
@@ -1206,6 +1255,7 @@
   document.getElementById('btn-retry-level').addEventListener('click', () => startLevel(currentLevel));
   document.getElementById('btn-fail-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
 
+  initHomepageVideo();
   syncUI();
 })();
 </script>
