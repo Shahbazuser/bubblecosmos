@@ -534,7 +534,10 @@
     const img = new Image();
     img.ready = false;
     img.onload = () => { img.ready = true; };
-    img.onerror = () => { img.ready = false; };
+    img.onerror = () => {
+      img.ready = false;
+      console.warn('[BubbleCosmos] Failed to load sprite:', src);
+    };
     img.src = src;
     return img;
   }
