@@ -391,6 +391,63 @@
     { key: 'cyan',   label: 'Cyan',   hex: 0x38e8ff, css: '#38e8ff', light: '#a5f3fc', dark: '#0e7490' }
   ];
 
+  function renderShinyBubbleToCanvas(colorObj, size = 128) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = size;
+    const g = cv.getContext('2d');
+    const cx = size / 2;
+    const cy = size / 2;
+    const r = size * 0.44;
+
+    const glow = g.createRadialGradient(cx, cy, r * 0.72, cx, cy, size * 0.5);
+    glow.addColorStop(0, 'rgba(255,255,255,0)');
+    glow.addColorStop(0.75, `${colorObj.css}55`);
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = glow;
+    g.beginPath();
+    g.arc(cx, cy, size * 0.5, 0, Math.PI * 2);
+    g.fill();
+
+    const body = g.createRadialGradient(cx - r * 0.34, cy - r * 0.36, r * 0.08, cx, cy, r);
+    body.addColorStop(0, '#ffffff');
+    body.addColorStop(0.18, colorObj.light);
+    body.addColorStop(0.58, colorObj.css);
+    body.addColorStop(1, colorObj.dark);
+    g.fillStyle = body;
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+
+    const bounce = g.createLinearGradient(cx, cy + r * 0.15, cx, cy + r);
+    bounce.addColorStop(0, 'rgba(255,255,255,0)');
+    bounce.addColorStop(1, 'rgba(255,255,255,0.34)');
+    g.fillStyle = bounce;
+    g.beginPath();
+    g.arc(cx, cy, r * 0.92, 0, Math.PI * 2);
+    g.fill();
+
+    g.strokeStyle = 'rgba(255,255,255,0.62)';
+    g.lineWidth = Math.max(1.5, size * 0.022);
+    g.beginPath();
+    g.arc(cx, cy, r - 1, 0, Math.PI * 2);
+    g.stroke();
+
+    g.save();
+    g.translate(cx - r * 0.32, cy - r * 0.34);
+    g.rotate(-0.62);
+    g.fillStyle = 'rgba(255,255,255,0.88)';
+    drawRoundedRect(g, -r * 0.24, -r * 0.12, r * 0.48, r * 0.24, r * 0.12);
+    g.fill();
+    g.restore();
+
+    g.fillStyle = 'rgba(255,255,255,0.92)';
+    g.beginPath();
+    g.arc(cx + r * 0.34, cy + r * 0.28, r * 0.08, 0, Math.PI * 2);
+    g.fill();
+
+    return cv;
+  }
+
   const GemEconomy = {
     getBaseReward(level) {
       if (level <= 10) return 14;
@@ -918,6 +975,11 @@
     rootEl.appendChild(canvas);
     const ctx = canvas.getContext('2d');
     const fx = [];
+    let shakeTime = 0;
+
+    const bubbleSprites = Object.fromEntries(
+      BUBBLE_COLORS.map(c => [c.key, renderShinyBubbleToCanvas(c, 128)])
+    );
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -931,8 +993,26 @@
     }
 
     engine.onBurst = (pos, color) => {
-      const c = BUBBLE_COLORS.find(x => x.key === color)?.css || '#38e8ff';
-      for (let i = 0; i < 8; i++) fx.push({ x: pos.x, y: pos.y, vx: Math.cos(i * 0.8) * 3.5, vy: Math.sin(i * 0.8) * 3.5, life: 1, c });
+      const c = BUBBLE_COLORS.find(x => x.key === color) || BUBBLE_COLORS[7];
+      fx.push({ kind: 'ring', x: pos.x, y: pos.y, r: engine.radius * 0.45, maxR: engine.radius * 2.2, life: 1, c: c.light });
+      fx.push({ kind: 'flash', x: pos.x, y: pos.y, r: engine.radius * 0.85, life: 1, c: '#ffffff' });
+      for (let i = 0; i < 14; i++) {
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.25;
+        const speed = 2.4 + Math.random() * 4.4;
+        fx.push({
+          kind: i % 3 === 0 ? 'star' : 'spark',
+          x: pos.x, y: pos.y,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.8,
+          size: i % 3 === 0 ? 5.5 : 3.4,
+          life: 1,
+          c: i % 2 === 0 ? c.css : '#ffffff'
+        });
+      }
+      shakeTime = 8;
+    };
+
+    engine.onBubbleFall = (pos, color) => {
+      fx.push({ kind: 'fall', x: pos.x, y: pos.y, vy: 1.5, r: engine.radius * 0.92, life: 1, color });
     };
 
     resize();
@@ -957,15 +1037,19 @@
     });
 
     function drawOrb(x, y, r, key) {
-      const c = BUBBLE_COLORS.find(x => x.key === key) || BUBBLE_COLORS[7];
-      const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
-      g.addColorStop(0, c.light); g.addColorStop(0.55, c.css); g.addColorStop(1, c.dark);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r - 1, 0, Math.PI * 2); ctx.fill();
+      const sprite = bubbleSprites[key] || bubbleSprites.cyan;
+      const size = r * 2.24;
+      ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
     }
 
     function frame() {
       const w = rootEl.clientWidth || 360, h = rootEl.clientHeight || 640;
       engine.stepShot(w);
+      ctx.save();
+      if (shakeTime > 0) {
+        shakeTime--;
+        ctx.translate((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
+      }
       ctx.clearRect(0, 0, w, h);
       const bg = ctx.createLinearGradient(0, 0, 0, h);
       bg.addColorStop(0, '#190b42'); bg.addColorStop(1, '#070514');
@@ -995,10 +1079,30 @@
       ctx.fillStyle = '#e2e8f0'; drawRoundedRect(ctx, -10, -48, 20, 48, 8); ctx.fill(); ctx.restore();
 
       for (let i = fx.length - 1; i >= 0; i--) {
-        const p = fx[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.04;
-        if (p.life <= 0) { fx.splice(i, 1); continue; }
-        ctx.globalAlpha = p.life; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+        const p = fx[i];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        if (p.kind === 'ring') {
+          p.r += (p.maxR - p.r) * 0.22;
+          p.life -= 0.08;
+          ctx.strokeStyle = p.c; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+        } else if (p.kind === 'flash') {
+          p.r *= 1.1; p.life -= 0.14;
+          ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        } else if (p.kind === 'fall') {
+          p.y += p.vy; p.vy += 0.45; p.life -= 0.03;
+          drawOrb(p.x, p.y, p.r, p.color);
+        } else {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life -= 0.04;
+          ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        if (p.life <= 0 || p.y > h + 60) fx.splice(i, 1);
       }
+      ctx.restore();
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -1021,13 +1125,7 @@
         BUBBLE_COLORS.forEach(c => {
           const key = `proc_ball_${c.key}`;
           if (this.textures.exists(key)) return;
-          const cv = document.createElement('canvas'); cv.width = cv.height = 96;
-          const g = cv.getContext('2d');
-          const grad = g.createRadialGradient(32, 28, 6, 48, 48, 44);
-          grad.addColorStop(0, c.light); grad.addColorStop(0.55, c.css); grad.addColorStop(1, c.dark);
-          g.fillStyle = grad; g.beginPath(); g.arc(48, 48, 43, 0, Math.PI * 2); g.fill();
-          drawRoundedRect(g, 28, 22, 22, 12, 6); g.fillStyle = 'rgba(255,255,255,0.55)'; g.fill();
-          this.textures.addCanvas(key, cv);
+          this.textures.addCanvas(key, renderShinyBubbleToCanvas(c, 128));
         });
 
         this.bg = this.add.graphics();
@@ -1042,8 +1140,39 @@
         const origStart = this.engine.startLevel.bind(this.engine);
         this.engine.startLevel = (lvl) => { origStart(lvl); this.rebuild(); };
         this.engine.onBurst = (pos, col) => {
-          const dot = this.add.circle(pos.x, pos.y, 12, BUBBLE_COLORS.find(x => x.key === col)?.hex || 0x38e8ff, 0.85);
-          this.tweens.add({ targets: dot, scale: 2.2, alpha: 0, duration: 260, onComplete: () => dot.destroy() });
+          const palette = BUBBLE_COLORS.find(x => x.key === col) || BUBBLE_COLORS[7];
+          const ring = this.add.circle(pos.x, pos.y, this.engine.radius * 0.45)
+            .setStrokeStyle(3, palette.hex, 0.95);
+          this.tweens.add({
+            targets: ring, scale: 2.3, alpha: 0, duration: 280, ease: 'Cubic.easeOut',
+            onComplete: () => ring.destroy()
+          });
+          const flash = this.add.circle(pos.x, pos.y, this.engine.radius * 0.75, 0xffffff, 0.85);
+          this.tweens.add({
+            targets: flash, scale: 1.5, alpha: 0, duration: 160,
+            onComplete: () => flash.destroy()
+          });
+          for (let i = 0; i < 12; i++) {
+            const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.2;
+            const dist = this.engine.radius * (1.4 + Math.random() * 1.4);
+            const spark = this.add.circle(pos.x, pos.y, i % 3 === 0 ? 4.5 : 3, i % 2 === 0 ? palette.hex : 0xffffff, 1);
+            this.tweens.add({
+              targets: spark,
+              x: pos.x + Math.cos(angle) * dist,
+              y: pos.y + Math.sin(angle) * dist + 14,
+              scale: 0.15, alpha: 0, duration: 340 + Math.random() * 120, ease: 'Quad.easeOut',
+              onComplete: () => spark.destroy()
+            });
+          }
+          this.cameras.main.shake(90, 0.0035);
+        };
+        this.engine.onBubbleFall = (pos, col) => {
+          const faller = this.add.image(pos.x, pos.y, `proc_ball_${col}`)
+            .setDisplaySize(this.engine.radius * 2.15, this.engine.radius * 2.15);
+          this.tweens.add({
+            targets: faller, y: this.scale.height + 60, alpha: 0, duration: 500, ease: 'Quad.easeIn',
+            onComplete: () => faller.destroy()
+          });
         };
 
         this.input.on('pointerdown', p => {
@@ -1069,7 +1198,7 @@
         this.bg.clear().fillGradientStyle(0x190b42, 0x190b42, 0x070514, 0x070514, 1).fillRect(0, 0, w, h);
         this.danger.clear().lineStyle(2, 0xff3b6b, 0.85).lineBetween(10, this.engine.dangerY, w - 10, this.engine.dangerY);
         this.cannon.setPosition(this.engine.shooterX, this.engine.shooterY);
-        this.curOrb.setPosition(this.engine.shooterX, this.engine.shooterY).setDisplaySize(this.engine.radius * 1.9, this.engine.radius * 1.9);
+        this.curOrb.setPosition(this.engine.shooterX, this.engine.shooterY).setDisplaySize(this.engine.radius * 2.18, this.engine.radius * 2.18);
       }
       rebuild() {
         this.board.removeAll(true);
@@ -1078,7 +1207,7 @@
             const cell = this.engine.grid[r][c];
             if (!cell) continue;
             const pos = this.engine.cellXY(r, c);
-            this.board.add(this.add.image(pos.x, pos.y, `proc_ball_${cell.color}`).setDisplaySize(this.engine.radius * 1.92, this.engine.radius * 1.92));
+            this.board.add(this.add.image(pos.x, pos.y, `proc_ball_${cell.color}`).setDisplaySize(this.engine.radius * 2.2, this.engine.radius * 2.2));
           }
         }
         this.curOrb.setTexture(`proc_ball_${this.engine.curColor}`).setVisible(!this.engine.activeShot);
@@ -1099,7 +1228,7 @@
           }
         }
         if (this.engine.activeShot) {
-          if (!this.shotImg) this.shotImg = this.add.image(0, 0, `proc_ball_${this.engine.activeShot.color}`).setDisplaySize(this.engine.radius * 1.92, this.engine.radius * 1.92);
+          if (!this.shotImg) this.shotImg = this.add.image(0, 0, `proc_ball_${this.engine.activeShot.color}`).setDisplaySize(this.engine.radius * 2.2, this.engine.radius * 2.2);
           this.shotImg.setPosition(this.engine.activeShot.x, this.engine.activeShot.y);
         } else if (this.shotImg) {
           this.shotImg.destroy(); this.shotImg = null;
