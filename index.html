@@ -559,7 +559,6 @@
     { colors: 6, gemCount: 1, rows: ['05142305','5142305','14230514','4230514','23051423','3051423','01234501'] }
   ];
 
-  // Deterministic PRNG so all 500 levels are complete and consistent
   function mulberry32(seed) {
     let a = seed >>> 0;
     return function() {
@@ -584,7 +583,7 @@
       const len = (r % 2 === 0) ? 8 : 7;
       let line = '';
       for (let c = 0; c < len; c++) {
-        const holeChance = (r > 1 && rng() < 0.14) ? true : false;
+        const holeChance = (r > 1 && rng() < 0.14);
         if (holeChance) {
           line += '.';
         } else {
@@ -646,4 +645,6 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, audioCtx.
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        
