@@ -219,6 +219,92 @@
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   }
 
+  /* NEXT ROUND LOADING SCREEN */
+  #screen-loading {
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    background: radial-gradient(circle at 50% 25%, rgba(56, 232, 255, 0.22), rgba(168, 85, 247, 0.16) 45%, #09061a 100%);
+  }
+
+  .loading-header {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .loading-kicker {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--neon-cyan);
+    font-weight: 700;
+  }
+  .loading-level {
+    font-size: 36px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 22px rgba(56, 232, 255, 0.65);
+  }
+  .loading-char-name {
+    font-size: 14px;
+    color: var(--neon-pink);
+    font-weight: 700;
+  }
+
+  .loading-stage {
+    position: relative;
+    width: min(76vw, 310px);
+    height: min(56vh, 430px);
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1.5px solid var(--glass-border);
+    background: rgba(15, 10, 40, 0.85);
+    box-shadow: 0 0 36px rgba(56, 232, 255, 0.28);
+  }
+  #loading-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  #loading-fallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  #loading-stage.fallback #loading-video { display: none; }
+  #loading-stage.fallback #loading-fallback { display: block; }
+
+  .loading-footer {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .loading-bar-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    border: 1px solid rgba(56, 232, 255, 0.35);
+  }
+  .loading-bar-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+    transition: width 0.08s linear;
+  }
+  .loading-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
   /* GAMEPLAY */
   #screen-game { padding: 0; overflow: hidden; background: transparent; }
 
@@ -260,38 +346,6 @@
     touch-action: none;
   }
   #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-
-  /* Vertical Character Video placed to the left of the shooter, scaled to screen */
-  #companion-hud {
-    position: absolute;
-    left: 8px;
-    bottom: 8px;
-    width: clamp(68px, 20vw, 96px);
-    height: clamp(112px, 25vh, 158px);
-    border-radius: 16px;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 10;
-    border: 1px solid rgba(56, 232, 255, 0.55);
-    background: rgba(15, 10, 40, 0.72);
-    transform: translateY(0px);
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 0 0 14px rgba(56, 232, 255, 0.45);
-  }
-  #companion-video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-    display: block;
-  }
-  #companion-fallback {
-    position: absolute;
-    inset: 0;
-    display: none;
-  }
-  #companion-hud.fallback #companion-video { display: none; }
-  #companion-hud.fallback #companion-fallback { display: block; }
 
   /* SETTINGS */
   .sub-header {
@@ -425,6 +479,27 @@
     </div>
   </section>
 
+  <!-- NEXT ROUND LOADING SCREEN -->
+  <section id="screen-loading" class="screen">
+    <div class="loading-header">
+      <div class="loading-kicker">Incoming Sector</div>
+      <div class="loading-level">LEVEL <span id="loading-level-num">1</span></div>
+      <div class="loading-char-name" id="loading-char-name">Aqua</div>
+    </div>
+
+    <div id="loading-stage" class="loading-stage fallback">
+      <video id="loading-video" autoplay loop muted playsinline preload="auto"></video>
+      <div id="loading-fallback"></div>
+    </div>
+
+    <div class="loading-footer">
+      <div class="loading-bar-track">
+        <div class="loading-bar-fill" id="loading-bar-fill"></div>
+      </div>
+      <div class="loading-sub" id="loading-sub">Syncing bubble grid...</div>
+    </div>
+  </section>
+
   <!-- GAMEPLAY -->
   <section id="screen-game" class="screen">
     <div id="game-bg"></div>
@@ -439,10 +514,6 @@
     </div>
     <div id="canvas-wrap">
       <canvas id="game-canvas"></canvas>
-      <div id="companion-hud" class="fallback">
-        <video id="companion-video" autoplay loop muted playsinline preload="auto"></video>
-        <div id="companion-fallback"></div>
-      </div>
     </div>
   </section>
 
@@ -710,27 +781,6 @@
     probe.src = url;
   }
 
-  function renderLevelCharacterVideo(lvlNum) {
-    const wrapEl = document.getElementById('companion-hud');
-    const vid = document.getElementById('companion-video');
-    const fallbackEl = document.getElementById('companion-fallback');
-    if (!wrapEl || !vid) return;
-
-    fallbackEl.innerHTML = bikiniCharSVG(lvlNum);
-    const src = CHARACTER_VIDEOS[(lvlNum - 1) % CHARACTER_VIDEOS.length];
-
-    vid.oncanplay = () => {
-      wrapEl.classList.remove('fallback');
-      vid.play().catch(() => {});
-    };
-    vid.onerror = () => {
-      wrapEl.classList.add('fallback');
-    };
-    wrapEl.classList.add('fallback');
-    vid.src = src;
-    vid.load();
-  }
-
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -769,17 +819,17 @@
 
     const homeVidWrap = document.getElementById('homepage-video-wrap');
     const homeVid = document.getElementById('homepage-video');
-    const compVid = document.getElementById('companion-video');
+    const loadVid = document.getElementById('loading-video');
 
     if (id === 'screen-menu') {
       homeVidWrap.classList.add('active');
       homeVid.play().catch(() => {});
-      compVid.pause();
+      loadVid.pause();
     } else {
       homeVidWrap.classList.remove('active');
       homeVid.pause();
-      if (id === 'screen-game') compVid.play().catch(() => {});
-      else compVid.pause();
+      if (id === 'screen-loading') loadVid.play().catch(() => {});
+      else loadVid.pause();
     }
 
     if (id !== 'screen-game') stopGameLoop();
@@ -788,6 +838,64 @@
 
   function closeModals() {
     document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+  }
+
+  /* =========================================================
+     NEXT ROUND LOADING TRANSITION
+     ========================================================= */
+  let loadingTimer = null;
+  let loadingRaf = null;
+
+  function clearLoadingTransition() {
+    if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
+    if (loadingRaf) { cancelAnimationFrame(loadingRaf); loadingRaf = null; }
+  }
+
+  function enterLevelWithLoading(lvlNum, durationMs = 2000) {
+    clearLoadingTransition();
+    stopGameLoop();
+    closeModals();
+
+    const charMeta = LEVEL_CHARACTERS[(lvlNum - 1) % LEVEL_CHARACTERS.length];
+    document.getElementById('loading-level-num').textContent = lvlNum;
+    document.getElementById('loading-char-name').textContent = charMeta.name;
+    document.getElementById('loading-sub').textContent = `Preparing Sector ${lvlNum}...`;
+
+    const stage = document.getElementById('loading-stage');
+    const vid = document.getElementById('loading-video');
+    const fallback = document.getElementById('loading-fallback');
+    fallback.innerHTML = bikiniCharSVG(lvlNum);
+    stage.classList.add('fallback');
+
+    const src = CHARACTER_VIDEOS[(lvlNum - 1) % CHARACTER_VIDEOS.length];
+    vid.oncanplay = () => {
+      stage.classList.remove('fallback');
+      vid.play().catch(() => {});
+    };
+    vid.onerror = () => {
+      stage.classList.add('fallback');
+    };
+    vid.src = src;
+    vid.load();
+
+    showScreen('screen-loading');
+
+    const bar = document.getElementById('loading-bar-fill');
+    const start = performance.now();
+    bar.style.width = '0%';
+
+    function stepBar(now) {
+      const pct = Math.min(100, ((now - start) / durationMs) * 100);
+      bar.style.width = `${pct}%`;
+      if (pct < 100 && document.getElementById('screen-loading').classList.contains('active')) {
+        loadingRaf = requestAnimationFrame(stepBar);
+      }
+    }
+    loadingRaf = requestAnimationFrame(stepBar);
+
+    loadingTimer = setTimeout(() => {
+      startLevel(lvlNum);
+    }, durationMs);
   }
 
   /* =========================================================
@@ -823,35 +931,9 @@
     R = Math.floor(Math.min(W / (COLS * 2 + 1), 24));
     gridOffsetX = (W - (COLS * R * 2 + R)) / 2 + R;
     topY = R + 8;
-    const compWidth = document.getElementById('companion-hud').offsetWidth || 72;
-    shooterX = Math.max(W * 0.56, Math.min(W - 88, compWidth + 96));
+    shooterX = W / 2;
     shooterY = H - 56;
     dangerY = shooterY - 62;
-    updateCompanionPosition();
-  }
-
-  function updateCompanionPosition() {
-    const comp = document.getElementById('companion-hud');
-    const bottomBubbleY = getLowestBubbleBottomY();
-    if (bottomBubbleY > dangerY - 90) {
-      const lift = Math.min(96, (bottomBubbleY - (dangerY - 90)) * 0.95);
-      comp.style.transform = `translateY(-${lift}px) scale(0.94)`;
-    } else {
-      comp.style.transform = 'translateY(0px) scale(1)';
-    }
-  }
-
-  function getLowestBubbleBottomY() {
-    let maxY = 0;
-    for (let r = 0; r < grid.length; r++) {
-      for (let c = 0; c < grid[r].length; c++) {
-        if (grid[r][c]) {
-          const y = cellToXY(r, c).y + R;
-          if (y > maxY) maxY = y;
-        }
-      }
-    }
-    return maxY;
   }
 
   function rowCols(r) { return (r % 2 === 0) ? COLS : COLS - 1; }
@@ -885,6 +967,7 @@
   }
 
   function startLevel(lvlNum) {
+    clearLoadingTransition();
     currentLevel = lvlNum;
     const data = LEVELS[lvlNum - 1];
     grid = []; particles = []; floatingTexts = []; activeShot = null;
@@ -914,7 +997,6 @@
     nextColor = pickColor();
 
     setGameplayBackground(currentLevel);
-    renderLevelCharacterVideo(currentLevel);
     closeModals();
     showScreen('screen-game');
     resizeCanvas();
@@ -938,7 +1020,6 @@
     const tEl = document.getElementById('hud-timer');
     tEl.textContent = `${secs}s`;
     tEl.classList.toggle('warn', secs <= 5);
-    updateCompanionPosition();
   }
 
   function spawnParticles(x, y, hex, n = 8) {
@@ -1251,7 +1332,7 @@
   }
 
   /* Wiring */
-  document.getElementById('btn-play').addEventListener('click', () => { startLevel(state.unlockedLevel); });
+  document.getElementById('btn-play').addEventListener('click', () => { enterLevelWithLoading(state.unlockedLevel); });
   document.getElementById('btn-menu-settings').addEventListener('click', () => showScreen('screen-settings'));
   document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.back)));
 
@@ -1300,11 +1381,11 @@
   document.getElementById('btn-resume').addEventListener('click', () => {
     isPaused = false; lastFrameTime = performance.now(); closeModals();
   });
-  document.getElementById('btn-restart-pause').addEventListener('click', () => startLevel(currentLevel));
+  document.getElementById('btn-restart-pause').addEventListener('click', () => enterLevelWithLoading(currentLevel, 1200));
   document.getElementById('btn-pause-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
-  document.getElementById('btn-next-level').addEventListener('click', () => startLevel(Math.min(LEVELS.length, currentLevel + 1)));
+  document.getElementById('btn-next-level').addEventListener('click', () => enterLevelWithLoading(Math.min(LEVELS.length, currentLevel + 1)));
   document.getElementById('btn-win-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
-  document.getElementById('btn-retry-level').addEventListener('click', () => startLevel(currentLevel));
+  document.getElementById('btn-retry-level').addEventListener('click', () => enterLevelWithLoading(currentLevel, 1200));
   document.getElementById('btn-fail-menu').addEventListener('click', () => { closeModals(); showScreen('screen-menu'); });
 
   initHomepageVideo();
